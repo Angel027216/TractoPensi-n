@@ -23,6 +23,7 @@ function etiqueta_estado_camion(string $estado): string
         'en_pension' => 'En pensión',
         'fuera_de_pension' => 'Fuera de pensión',
         'mantenimiento' => 'Mantenimiento',
+        'registrado' => 'Registrado',
     ];
 
     return $etiquetas[$estado] ?? ucfirst(str_replace('_', ' ', $estado));

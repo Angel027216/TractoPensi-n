@@ -78,6 +78,7 @@ CREATE TABLE pensionados (
                 id_espacio INT NOT NULL,
                 ultimo_pago DATE,
                 proximo_pago DATE,
+                fecha_inicio DATE,
                 estado_cuenta VARCHAR(15) DEFAULT 'al_corriente' NOT NULL,
                 PRIMARY KEY (id_pensionado, usuarios_id_usuario, roles_id_rol, espacios_id_espacio, terrenos_id_terreno)
 );
@@ -106,9 +107,6 @@ CREATE TABLE camiones (
                 placa VARCHAR(20) NOT NULL,
                 placa_caja VARCHAR(20),
                 marca VARCHAR(80),
-                modelo VARCHAR(60) NOT NULL,
-                color VARCHAR(50),
-                anio SMALLINT UNSIGNED,
                 fecha_entrada DATE,
                 hora_entrada TIME,
                 estado VARCHAR(50) DEFAULT 'en_pension' NOT NULL,

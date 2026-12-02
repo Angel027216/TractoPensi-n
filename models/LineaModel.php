@@ -74,19 +74,18 @@ class LineaModel
 
     public function listarCamionesPensionados(int $idLinea): array
     {
-        $sql = 'SELECT DISTINCT
+        $sql = "SELECT DISTINCT
                     c.id_camion,
                     c.placa,
                     c.marca,
-                    c.modelo,
-                    u.nombre AS pensionado,
+                    COALESCE(NULLIF(TRIM(c.operador_empresa), ''), u.nombre) AS pensionado,
                     p.estado_cuenta,
                     p.proximo_pago
                 FROM camiones c
                 INNER JOIN pensionados p ON p.id_usuario = c.id_usuario
                 INNER JOIN usuarios u ON u.id = c.id_usuario
                 WHERE c.id_linea = ?
-                ORDER BY c.placa';
+                ORDER BY c.placa";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$idLinea]);
 

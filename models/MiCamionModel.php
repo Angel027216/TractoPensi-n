@@ -15,20 +15,6 @@ class MiCamionModel {
         'Otra',
     ];
 
-    public const COLORES_COMUNES = [
-        'Blanco',
-        'Rojo',
-        'Azul',
-        'Negro',
-        'Gris',
-        'Plata',
-        'Amarillo',
-        'Naranja',
-        'Verde',
-        'Café',
-        'Otro',
-    ];
-
     private $db;
 
     public function __construct($conexion) {
@@ -68,8 +54,6 @@ class MiCamionModel {
         string $placaCaja,
         string $operadorEmpresa,
         string $marca,
-        string $modelo,
-        string $color,
         ?string $fecha,
         ?string $hora,
         string $estado,
@@ -81,8 +65,8 @@ class MiCamionModel {
         }
 
         $sql = "INSERT INTO camiones
-                    (id_usuario, id_linea, operador_empresa, placa, placa_caja, marca, modelo, color, anio, fecha_entrada, hora_entrada, estado)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)";
+                    (id_usuario, id_linea, operador_empresa, placa, placa_caja, marca, fecha_entrada, hora_entrada, estado)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->db->prepare($sql);
         if (!$stmt->execute([
             $id_usuario,
@@ -91,8 +75,6 @@ class MiCamionModel {
             strtoupper($placa),
             strtoupper($placaCaja),
             $marca,
-            $modelo,
-            $color,
             $fecha,
             $hora,
             $estado,
@@ -128,7 +110,7 @@ class MiCamionModel {
     /**
      * Actualiza datos del camión
      */
-    public function actualizar($id_camion, $placa, $modelo, $fecha, $hora, $estado, $marca = '', $color = '', $anio = '') {
+    public function actualizar($id_camion, $placa, $fecha, $hora, $estado, $marca = '') {
         (new AccesosModel($this->db))->asegurarTabla();
         $this->db->beginTransaction();
 
@@ -144,16 +126,12 @@ class MiCamionModel {
             }
 
             $sql = "UPDATE camiones
-                    SET placa = ?, marca = ?, modelo = ?, color = ?, anio = ?,
-                        fecha_entrada = ?, hora_entrada = ?, estado = ?
+                    SET placa = ?, marca = ?, fecha_entrada = ?, hora_entrada = ?, estado = ?
                     WHERE id_camion = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([
                 strtoupper($placa),
                 $marca !== '' ? $marca : null,
-                $modelo,
-                $color !== '' ? $color : null,
-                $anio !== '' ? $anio : null,
                 $fecha,
                 $hora,
                 $estado,

@@ -79,8 +79,6 @@ class MiCamionController {
         $placaCaja = strtoupper($leerCampo('placa_caja'));
         $operadorEmpresa = $leerCampo('operador_empresa');
         $marca = $leerCampo('marca');
-        $modelo = '';
-        $color = $leerCampo('color');
         $fechaEntrada = $leerCampo('fecha');
         $horaEntrada = $leerCampo('hora');
         $estado = $leerCampo('estado') ?: 'en_pension';
@@ -105,11 +103,10 @@ class MiCamionController {
             || $operadorEmpresa === ''
             || mb_strlen($operadorEmpresa, 'UTF-8') > 150
             || !in_array($marca, MiCamionModel::MARCAS_COMUNES, true)
-            || !in_array($color, MiCamionModel::COLORES_COMUNES, true)
         ) {
             $this->responderJson([
                 'exito' => false,
-                'mensaje' => 'Verifica operador o empresa, placas, marca y color. El tracto debe usar 00-AA-0A y la caja 000-AA-0 o 00-AA-0A.',
+                'mensaje' => 'Verifica operador o empresa, placas y marca. El tracto debe usar 00-AA-0A y la caja 000-AA-0 o 00-AA-0A.',
             ], 422);
         }
 
@@ -157,8 +154,6 @@ class MiCamionController {
                 $placaCaja,
                 $operadorEmpresa,
                 $marca,
-                $modelo,
-                $color,
                 $fechaEntrada,
                 $hora,
                 $estado,
@@ -254,14 +249,11 @@ class MiCamionController {
         $id_camion = $_POST['id_camion'] ?? null;
         $placa = trim((string) ($_POST['placa'] ?? ''));
         $marca = $_POST['marca'] ?? '';
-        $modelo = $_POST['modelo'] ?? '';
         $fecha = $_POST['fecha'] ?? null;
         $hora = $_POST['hora'] ?? null;
         $estado = $_POST['estado'] ?? 'en_pension';
-        $color = $_POST['color'] ?? '';
-        $anio = $_POST['anio'] ?? '';
 
-        if (!$id_camion || $placa === '' || empty($modelo)) {
+        if (!$id_camion || $placa === '') {
             echo json_encode(['exito' => false, 'mensaje' => 'Faltan campos requeridos']);
             exit;
         }
@@ -272,7 +264,7 @@ class MiCamionController {
             exit;
         }
 
-        if ($this->micamionmodel->actualizar($id_camion, $placa, $modelo, $fecha, $hora, $estado, $marca, $color, $anio)) {
+        if ($this->micamionmodel->actualizar($id_camion, $placa, $fecha, $hora, $estado, $marca)) {
             logger($_SESSION['usuario_id'], "Actualización de camión", "camiones", $id_camion);
             echo json_encode(['exito' => true, 'mensaje' => 'Camión actualizado correctamente']);
         } else {

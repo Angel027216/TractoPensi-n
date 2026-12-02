@@ -170,7 +170,7 @@ $camionesPensionados = is_array($camionesPensionados ?? null) ? $camionesPension
 											<thead>
 												<tr>
 													<th>Placa</th>
-													<th>Marca / modelo</th>
+													<th>Marca</th>
 													<th>Pensionado</th>
 													<th>Estado de cuenta</th>
 													<th>Proximo pago</th>
@@ -181,7 +181,7 @@ $camionesPensionados = is_array($camionesPensionados ?? null) ? $camionesPension
 													<?php foreach ($camionesPensionados as $camion): ?>
 														<tr>
 															<td><strong><?= htmlspecialchars($camion['placa']) ?></strong></td>
-															<td><?= htmlspecialchars(trim((string) ($camion['marca'] ?? '') . ' ' . (string) ($camion['modelo'] ?? ''))) ?></td>
+															<td><?= htmlspecialchars((string) ($camion['marca'] ?? '')) ?></td>
 															<td><?= htmlspecialchars($camion['pensionado']) ?></td>
 															<td><?= htmlspecialchars($camion['estado_cuenta'] ?? 'Sin estado') ?></td>
 															<td><?= !empty($camion['proximo_pago']) ? htmlspecialchars(date('d/m/Y', strtotime($camion['proximo_pago']))) : '-' ?></td>

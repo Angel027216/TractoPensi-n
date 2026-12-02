@@ -412,6 +412,7 @@ else if ($menu=='pensionados'){
     require_once 'controllers/LineaController.php';
     $conexionPensionados = (new Database())->getConnection();
     $pensionadosModel = new PensionadosModel($conexionPensionados);
+    $puedeRegistrarCamionPensionado = isset($_SESSION['usuario_id']);
     $lineaModelPensionados = new LineaModel($conexionPensionados);
     $lineaController = new LineaController($lineaModelPensionados);
     $pensionadosTabSolicitada = $_GET['tab'] ?? 'pensionados';
@@ -421,6 +422,7 @@ else if ($menu=='pensionados'){
         : 'pensionados';
     $busquedaPensionados = trim((string) ($_GET['buscar'] ?? ''));
     $lineaPensionadosId = (int) ($_GET['id_linea'] ?? 0);
+    $marcasCamionesPensionados = $pensionadosModel->listarMarcasCamiones();
     $mensajePensionados = $_SESSION['mensaje_pensionados'] ?? null;
     $tipoMensajePensionados = $_SESSION['tipo_mensaje_pensionados'] ?? 'success';
     $errorBusquedaPensionados = null;
@@ -463,14 +465,6 @@ else if ($menu=='pensionados'){
             redirect('index.php?menu=pensionados&tab=pensionados&id_linea=' . max(0, $idLineaPost));
         }
 
-        if ($accionPensionados === 'asignar_linea' && $idCamionPensionados > 0 && $idLineaPost > 0) {
-            $_SESSION['mensaje_pensionados'] = $pensionadosModel->asignarLinea($idCamionPensionados, $idLineaPost)
-                ? 'El camión fue asignado a la línea correctamente.'
-                : 'No fue posible asignar el camión a la línea.';
-            $_SESSION['tipo_mensaje_pensionados'] = 'success';
-            redirect('index.php?menu=pensionados&id_linea=' . $idLineaPost);
-        }
-
         if ($accionPensionados === 'quitar_linea' && $idCamionPensionados > 0) {
             $_SESSION['mensaje_pensionados'] = $pensionadosModel->quitarLinea($idCamionPensionados)
                 ? 'El camión fue retirado de la línea.'
@@ -505,7 +499,6 @@ else if ($menu=='pensionados'){
     $pensionados = $lineaPensionadosSeleccionada
         ? $pensionadosModel->listar('', $lineaPensionadosId)
         : ($busquedaPensionados === '' ? $pensionadosModel->listar('', 0) : []);
-    $camionesDisponiblesPensionados = $pensionadosModel->listarCamionesParaAsignar($lineaPensionadosId);
     include 'views/Pensionados.php';
 }
 

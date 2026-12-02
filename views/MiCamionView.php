@@ -83,6 +83,7 @@ $camion = null;
                                     <option value="en_pension">En pensión</option>
                                     <option value="fuera_de_pension">Fuera de pensión</option>
                                     <option value="mantenimiento">Mantenimiento</option>
+                                    <option value="registrado">Registrado</option>
                                 </select>
                             </label>
                         </div>
@@ -121,15 +122,6 @@ $camion = null;
                                                 <option value="">Selecciona una marca</option>
                                                 <?php foreach (MiCamionModel::MARCAS_COMUNES as $marcaComun): ?>
                                                     <option value="<?= e($marcaComun) ?>"><?= e($marcaComun) ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div class="camiones-field">
-                                            <label class="font-weight-bold">Color</label>
-                                            <select name="color" class="form-control" required>
-                                                <option value="">Selecciona un color</option>
-                                                <?php foreach (MiCamionModel::COLORES_COMUNES as $colorComun): ?>
-                                                    <option value="<?= e($colorComun) ?>"><?= e($colorComun) ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
@@ -178,7 +170,7 @@ $camion = null;
                                         <th>Placa</th>
                                         <th>Placa de caja</th>
                                         <th>Operador / Empresa</th>
-                                        <th>Marca y modelo</th>
+                                        <th>Marca</th>
                                         <th>Entrada</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
@@ -213,7 +205,7 @@ $camion = null;
                                             <td><strong><?= e((string) $camionRegistrado['placa']) ?></strong></td>
                                             <td><?= e((string) ($camionRegistrado['placa_caja'] ?? '—')) ?></td>
                                             <td><?= e((string) ($camionRegistrado['operador_empresa'] ?? '—')) ?></td>
-                                            <td><?= e(trim((string) ($camionRegistrado['marca'] ?? '') . ' ' . (string) ($camionRegistrado['modelo'] ?? ''))) ?></td>
+                                            <td><?= e((string) ($camionRegistrado['marca'] ?? '')) ?></td>
                                             <td><?= e($fechaEntradaCamion !== '' ? $fechaEntradaCamion : '—') ?></td>
                                             <td><span class="camiones-status <?= $claseEstado ?>"><?= e($nombreEstado) ?></span></td>
                                             <td>

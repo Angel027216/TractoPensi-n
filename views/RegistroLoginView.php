@@ -145,7 +145,7 @@
 
             <h6>2. Registro de vehículos</h6>
             <ul>
-              <li>El usuario deberá registrar correctamente los datos de su camión, incluyendo número de placas, marca, modelo y características.</li>
+              <li>El usuario deberá registrar correctamente los datos de su camión, incluyendo número de placas y marca.</li>
               <li>La información del vehículo deberá mantenerse actualizada.</li>
               <li>El usuario será responsable de que los datos registrados correspondan al vehículo que ingresa a la pensión.</li>
             </ul>
