@@ -2,13 +2,9 @@
 require_once 'views/includes/SideBarView.php'; 
 require_once 'views/includes/NavBarView.php';
 
-// Datos de ejemplo si el controlador no provee `$historial`
+// La vista se alimenta desde el controlador; no mostrar datos de ejemplo.
 if(!isset($historial) || !is_array($historial)){
-  $historial = [
-    ['id'=>1,'fecha'=>'2026-05-15 10:00','usuario'=>'Juan','accion'=>'Ingreso','detalles'=>'Entró al sistema'],
-    ['id'=>2,'fecha'=>'2026-05-14 09:30','usuario'=>'María','accion'=>'Pago','detalles'=>'Pago de espacio #12'],
-    ['id'=>3,'fecha'=>'2026-05-13 14:20','usuario'=>'Pedro','accion'=>'Salida','detalles'=>'Salió camión #7'],
-  ];
+  $historial = [];
 }
 ?>
 
@@ -18,7 +14,7 @@ if(!isset($historial) || !is_array($historial)){
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Tracto Pensión</title>
+    <title>Bitácora - Tracto Pensión</title>
     <!-- plugins:css -->
     <link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="public/assets/vendors/flag-icon-css/css/flag-icon.min.css">
@@ -31,7 +27,7 @@ if(!isset($historial) || !is_array($historial)){
     <!-- inject:css -->
     <!-- endinject -->
     <!-- Layout styles -->
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
     <link rel="stylesheet" href="public/assets/css/historial.css?v=20261121">
     <!-- End layout styles -->
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
@@ -77,8 +73,8 @@ if(!isset($historial) || !is_array($historial)){
             <section class="history-hero">
               <div class="history-hero-copy">
                 <span class="history-kicker"><i class="mdi mdi-history"></i> CONTROL DEL SISTEMA</span>
-                <h1>Historial de Actividad</h1>
-                <p>Visualiza el registro de actividades del sistema.</p>
+                <h1>Bitácora</h1>
+                <p>Consulta quién realizó cambios y qué actividad se registró en el sistema.</p>
               </div>
               <img src="public/assets/images/Dashboar1.png" alt="" class="history-hero-truck" aria-hidden="true" loading="eager" decoding="async">
             </section>
@@ -88,8 +84,8 @@ if(!isset($historial) || !is_array($historial)){
                 <div>
                   <span class="history-card-icon"><i class="mdi mdi-format-list-bulleted"></i></span>
                   <div>
-                    <h2>Registros de Actividad</h2>
-                    <p>Consulta los movimientos recientes de la pensión.</p>
+                    <h2>Actividad del sistema</h2>
+                    <p>Consulta los cambios registrados, ordenados del más reciente al más antiguo.</p>
                   </div>
                 </div>
                 <span class="history-status"><i class="mdi mdi-circle"></i> Sistema en línea</span>
@@ -119,7 +115,7 @@ if(!isset($historial) || !is_array($historial)){
                       <?php endforeach; ?>
                     <?php else: ?>
                       <tr>
-                        <td colspan="5" class="history-empty">No hay registros en el historial.</td>
+                        <td colspan="5" class="history-empty">Aún no hay registros en la Bitácora.</td>
                       </tr>
                     <?php endif; ?>
                   </tbody>

@@ -16,9 +16,9 @@ $camionesPensionados = is_array($camionesPensionados ?? null) ? $camionesPension
 		<title>Lineas - Tracto Pensión</title>
 		<link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
 		<link rel="stylesheet" href="public/assets/vendors/css/vendor.bundle.base.css">
-		<link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
+		<link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
 		<link rel="stylesheet" href="public/assets/css/dashboard.css?v=linea-20261122">
-		<link rel="stylesheet" href="public/assets/css/linea.css?v=autofill-20261125">
+		<link rel="stylesheet" href="public/assets/css/linea.css?v=labels-20261202">
 		<link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121">
 	</head>
 	<body class="app-dashboard app-lineas">
@@ -170,7 +170,7 @@ $camionesPensionados = is_array($camionesPensionados ?? null) ? $camionesPension
 											<thead>
 												<tr>
 													<th>Placa</th>
-													<th>Modelo</th>
+													<th>Marca / modelo</th>
 													<th>Pensionado</th>
 													<th>Estado de cuenta</th>
 													<th>Proximo pago</th>
@@ -181,7 +181,7 @@ $camionesPensionados = is_array($camionesPensionados ?? null) ? $camionesPension
 													<?php foreach ($camionesPensionados as $camion): ?>
 														<tr>
 															<td><strong><?= htmlspecialchars($camion['placa']) ?></strong></td>
-															<td><?= htmlspecialchars($camion['modelo']) ?></td>
+															<td><?= htmlspecialchars(trim((string) ($camion['marca'] ?? '') . ' ' . (string) ($camion['modelo'] ?? ''))) ?></td>
 															<td><?= htmlspecialchars($camion['pensionado']) ?></td>
 															<td><?= htmlspecialchars($camion['estado_cuenta'] ?? 'Sin estado') ?></td>
 															<td><?= !empty($camion['proximo_pago']) ? htmlspecialchars(date('d/m/Y', strtotime($camion['proximo_pago']))) : '-' ?></td>

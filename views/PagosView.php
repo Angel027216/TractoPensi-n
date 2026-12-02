@@ -32,9 +32,9 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
     <!-- inject:css -->
     <!-- endinject -->
     <!-- Layout styles -->
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
-    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=pagos-20261121">
-    <link rel="stylesheet" href="public/assets/css/pagos.css?v=pagos-exacto-20261121">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
+    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=compact-banner-20261202">
+    <link rel="stylesheet" href="public/assets/css/pagos.css?v=pagos-tabs-20261202">
     <!-- End layout styles -->
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
   </head>
@@ -54,20 +54,15 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
         <div class="main-panel">
           <div class="content-wrapper">
             <!-- Page Header -->
-            <div class="d-xl-flex justify-content-between align-items-start mb-4">
-              <div>
-                <h2 class="text-dark font-weight-bold mb-2">
-                  <i class="mdi mdi-credit-card mr-2"></i>Gestión de Pagos
-                </h2>
-                <p class="text-muted">Administra tus pagos y visualiza el historial</p>
+            <section class="dashboard-hero pagos-hero">
+              <div class="dashboard-hero-copy">
+                <h1><i class="mdi mdi-credit-card"></i>Gestión de Pagos</h1>
               </div>
+              <img src="public/assets/images/Dashboar1.png" alt="" class="dashboard-truck" aria-hidden="true" loading="eager" decoding="async">
               <button class="btn btn-primary" data-toggle="modal" data-target="#registrarPagoModal">
                 <i class="mdi mdi-plus mr-2"></i>Registrar Pago
               </button>
-              <a href="index.php?menu=accesos" class="btn btn-outline-secondary ml-2">
-                <i class="mdi mdi-history mr-2"></i>Ver accesos
-              </a>
-            </div>
+            </section>
 
             <!-- Estadísticas -->
             <div class="row mb-4">
@@ -91,7 +86,7 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                   <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                       <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Pagos Pendientes</h5>
+                        <h5 class="card-title text-muted font-weight-normal mb-1">Pendiente</h5>
                         <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalPendiente, 2) ?></h3>
                         <small class="text-muted">Pagos pendientes</small>
                       </div>
@@ -106,9 +101,9 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                   <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                       <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Al Corriente</h5>
+                        <h5 class="card-title text-muted font-weight-normal mb-1">Pagado</h5>
                         <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalPagado, 2) ?></h3>
-                        <small class="text-muted">Pagos confirmados</small>
+                        <small class="text-muted">Pagos pagados</small>
                       </div>
                       <i class="mdi mdi-check-circle icon-lg text-success opacity-50"></i>
                     </div>
@@ -121,9 +116,9 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                   <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                       <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Vencidos</h5>
+                        <h5 class="card-title text-muted font-weight-normal mb-1">Vencido</h5>
                         <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalRechazado, 2) ?></h3>
-                        <small class="text-muted">Pagos rechazados</small>
+                        <small class="text-muted">Pagos vencidos</small>
                       </div>
                       <i class="mdi mdi-alert-circle icon-lg text-danger opacity-50"></i>
                     </div>
@@ -138,17 +133,17 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                 <ul class="nav nav-tabs pagos-tabs" role="tablist">
                   <li class="nav-item">
                     <a class="nav-link active" id="pagos-realizados-tab" data-toggle="tab" href="#pagos-realizados" role="tab">
-                      <i class="mdi mdi-check-circle mr-2"></i>Pagos Realizados
+                      <i class="mdi mdi-check-circle mr-2"></i>Pagado
                     </a>
                   </li>
                   <li class="nav-item">
                     <a class="nav-link" id="pagos-pendientes-tab" data-toggle="tab" href="#pagos-pendientes" role="tab">
-                      <i class="mdi mdi-clock mr-2"></i>Pagos Pendientes
+                      <i class="mdi mdi-clock mr-2"></i>Pendiente
                     </a>
                   </li>
                   <li class="nav-item">
                     <a class="nav-link" id="pagos-vencidos-tab" data-toggle="tab" href="#pagos-vencidos" role="tab">
-                      <i class="mdi mdi-alert mr-2"></i>Pagos Vencidos
+                      <i class="mdi mdi-alert mr-2"></i>Vencido
                     </a>
                   </li>
                 </ul>
@@ -161,7 +156,7 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
               <div class="tab-pane fade show active" id="pagos-realizados" role="tabpanel">
                 <div class="card">
                   <div class="card-header">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-calendar-text mr-2"></i>Historial de Pagos Realizados</h4>
+                    <h4 class="card-title mb-0"><i class="mdi mdi-calendar-text mr-2"></i>Pagado</h4>
                   </div>
                   <div class="card-body">
                     <div class="table-responsive">
@@ -191,7 +186,7 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                                 </span>
                               </td>
                               <td>
-                                <span class="badge badge-completed">Confirmado</span>
+                                <span class="badge badge-completed">Pagado</span>
                               </td>
                               <td>
                                 <button class="btn btn-sm btn-outline-primary" title="Ver comprobante">
@@ -228,7 +223,7 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
               <div class="tab-pane fade" id="pagos-pendientes" role="tabpanel">
                 <div class="card">
                   <div class="card-header">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-clock-outline mr-2"></i>Pagos Pendientes de Realizar</h4>
+                    <h4 class="card-title mb-0"><i class="mdi mdi-clock-outline mr-2"></i>Pendiente</h4>
                   </div>
                   <div class="card-body">
                     <div class="table-responsive">
@@ -282,7 +277,7 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
               <div class="tab-pane fade" id="pagos-vencidos" role="tabpanel">
                 <div class="card">
                   <div class="card-header bg-danger text-white">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-alert mr-2"></i>Pagos Vencidos</h4>
+                    <h4 class="card-title mb-0"><i class="mdi mdi-alert mr-2"></i>Vencido</h4>
                   </div>
                   <div class="card-body">
                     <div class="table-responsive">
@@ -304,7 +299,15 @@ $pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['e
                                 <td><strong><?= e((string) $pago['concepto']) ?></strong></td>
                                 <td><span class="font-weight-bold">$<?= number_format((float) $pago['monto'], 2) ?></span></td>
                                 <td><?= !empty($pago['fecha_vencimiento']) ? date('d/m/Y', strtotime((string) $pago['fecha_vencimiento'])) : '-' ?></td>
-                                <td><span class="badge badge-danger">Rechazado</span></td>
+                                <?php
+                                  $fechaLimite = !empty($pago['fecha_vencimiento'])
+                                      ? strtotime((string) $pago['fecha_vencimiento'])
+                                      : false;
+                                  $diasVencido = $fechaLimite
+                                      ? max(0, (int) floor((strtotime('today') - $fechaLimite) / 86400))
+                                      : null;
+                                ?>
+                                <td><?= $diasVencido === null ? '—' : $diasVencido . ' días' ?></td>
                                 <td><span class="badge badge-overdue">Vencido</span></td>
                                 <td>
                                   <button class="btn btn-sm btn-danger" data-toggle="modal" data-target="#registrarPagoModal" title="Registrar pago">

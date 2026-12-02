@@ -15,6 +15,10 @@ if ($menu === 'logout') {
     redirect('index.php?menu=login');
 }
 
+if ($menu === 'historial') {
+    redirect('index.php?menu=bitacora');
+}
+
 // Iniciar sesión con el usuario nuevo, reemplazando cualquier sesión anterior.
 if ($menu === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf_token();
@@ -190,9 +194,26 @@ if ($menu === 'restablecer') {
     }
 }
 
-$menusProtegidos = ['panel', 'micamion', 'apartarespacio', 'pagos', 'respaldo', 'historial', 'accesos', 'pensionados', 'linea', 'control_diario', 'perfil', 'password'];
+$menusProtegidos = ['panel', 'micamion', 'apartarespacio', 'pagos', 'respaldo', 'bitacora', 'accesos', 'pensionados', 'linea', 'control_diario', 'perfil', 'password'];
 if (in_array($menu, $menusProtegidos, true) && !isset($_SESSION['usuario_id'])) {
     redirect('index.php?menu=login');
+}
+
+$esAdministrador = false;
+if (isset($_SESSION['usuario_id'])) {
+    $conexionRoles = (new Database())->getConnection();
+    if (
+        tabla_disponible($conexionRoles, 'control_diario_usuarios_roles')
+        && tabla_disponible($conexionRoles, 'control_diario_roles')
+    ) {
+        require_once 'models/ControlDiarioModel.php';
+        $rolesControlDiario = new ControlDiarioModel($conexionRoles);
+        $esAdministrador = $rolesControlDiario->esAdministrador((int) $_SESSION['usuario_id']);
+    }
+}
+
+if ($menu === 'bitacora' && !$esAdministrador) {
+    abort(403, 'La Bitácora está disponible únicamente para el administrador.');
 }
 
 if ($menu === 'perfil' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -306,6 +327,8 @@ else if ($menu=='micamion'){
             $miCamionController->guardar();
         } elseif ($accionCamion === 'actualizar') {
             $miCamionController->actualizar();
+        } elseif ($accionCamion === 'cambiar_estado') {
+            $miCamionController->cambiarEstado();
         } elseif ($accionCamion === 'eliminar') {
             $miCamionController->eliminar();
         }
@@ -349,7 +372,7 @@ else if ($menu=='respaldo'){
     include 'views/BackupView.php';
 }
 
-else if ($menu=='historial'){
+else if ($menu=='bitacora'){
     require_once 'config/database.php';
     require_once 'models/Historial.php';
     require_once 'controllers/HistorialController.php';
@@ -372,32 +395,37 @@ else if ($menu=='accesos'){
     require_once 'controllers/AccesosController.php';
 
     $conexion = (new Database())->getConnection();
-    if (!tabla_disponible($conexion, 'accesos')) {
-        $accesos = [];
-        $estadisticas = [];
-        $accesos_hoy = [];
-        include 'views/Accesosview.php';
-    } else {
-        $accesosController = new AccesosController($conexion);
-        $accionAcceso = (string) ($_POST['accion'] ?? '');
-        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            verify_csrf_token();
-            if ($accionAcceso === 'registrar') {
-                $accesosController->registrar();
-            }
+    $accesosController = new AccesosController($conexion);
+    $accionAcceso = (string) ($_POST['accion'] ?? '');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        verify_csrf_token();
+        if ($accionAcceso === 'registrar') {
+            $accesosController->registrar();
         }
-        $accesosController->index();
     }
+    $accesosController->index();
 }
 
 else if ($menu=='pensionados'){
     require_once 'models/PensionadosModel.php';
-    $pensionadosModel = new PensionadosModel((new Database())->getConnection());
+    require_once 'models/LineaModel.php';
+    require_once 'controllers/LineaController.php';
+    $conexionPensionados = (new Database())->getConnection();
+    $pensionadosModel = new PensionadosModel($conexionPensionados);
+    $lineaModelPensionados = new LineaModel($conexionPensionados);
+    $lineaController = new LineaController($lineaModelPensionados);
+    $pensionadosTabSolicitada = $_GET['tab'] ?? 'pensionados';
+    $pensionadosTab = is_string($pensionadosTabSolicitada)
+        && in_array($pensionadosTabSolicitada, ['pensionados', 'lineas'], true)
+        ? $pensionadosTabSolicitada
+        : 'pensionados';
     $busquedaPensionados = trim((string) ($_GET['buscar'] ?? ''));
     $lineaPensionadosId = (int) ($_GET['id_linea'] ?? 0);
     $mensajePensionados = $_SESSION['mensaje_pensionados'] ?? null;
+    $tipoMensajePensionados = $_SESSION['tipo_mensaje_pensionados'] ?? 'success';
     $errorBusquedaPensionados = null;
     unset($_SESSION['mensaje_pensionados']);
+    unset($_SESSION['tipo_mensaje_pensionados']);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verify_csrf_token();
@@ -405,10 +433,41 @@ else if ($menu=='pensionados'){
         $idCamionPensionados = (int) ($_POST['id_camion'] ?? 0);
         $idLineaPost = (int) ($_POST['id_linea'] ?? 0);
 
+        if (in_array($accionPensionados, ['agregar', 'modificar', 'eliminar'], true)) {
+            $resultadoLinea = $lineaController->procesar($accionPensionados, $_POST);
+            $_SESSION['mensaje_pensionados'] = $resultadoLinea['mensaje'];
+            $_SESSION['tipo_mensaje_pensionados'] = $resultadoLinea['tipo'];
+            redirect('index.php?menu=pensionados&tab=lineas');
+        }
+
+        if ($accionPensionados === 'asignar_proximo_pago') {
+            try {
+                $fechaProximoPago = $_POST['proximo_pago'] ?? '';
+                if (!is_string($fechaProximoPago)) {
+                    throw new InvalidArgumentException('Selecciona una fecha válida para el próximo pago.');
+                }
+
+                $asignado = $pensionadosModel->asignarProximoPago(
+                    $idCamionPensionados,
+                    $fechaProximoPago
+                );
+                $_SESSION['mensaje_pensionados'] = $asignado
+                    ? 'La fecha del próximo pago fue asignada correctamente.'
+                    : 'Solo puedes asignar el próximo pago a un camión registrado en una línea.';
+                $_SESSION['tipo_mensaje_pensionados'] = $asignado ? 'success' : 'warning';
+            } catch (InvalidArgumentException $error) {
+                $_SESSION['mensaje_pensionados'] = $error->getMessage();
+                $_SESSION['tipo_mensaje_pensionados'] = 'warning';
+            }
+
+            redirect('index.php?menu=pensionados&tab=pensionados&id_linea=' . max(0, $idLineaPost));
+        }
+
         if ($accionPensionados === 'asignar_linea' && $idCamionPensionados > 0 && $idLineaPost > 0) {
             $_SESSION['mensaje_pensionados'] = $pensionadosModel->asignarLinea($idCamionPensionados, $idLineaPost)
                 ? 'El camión fue asignado a la línea correctamente.'
                 : 'No fue posible asignar el camión a la línea.';
+            $_SESSION['tipo_mensaje_pensionados'] = 'success';
             redirect('index.php?menu=pensionados&id_linea=' . $idLineaPost);
         }
 
@@ -416,11 +475,12 @@ else if ($menu=='pensionados'){
             $_SESSION['mensaje_pensionados'] = $pensionadosModel->quitarLinea($idCamionPensionados)
                 ? 'El camión fue retirado de la línea.'
                 : 'No fue posible retirar el camión de la línea.';
+            $_SESSION['tipo_mensaje_pensionados'] = 'success';
             redirect('index.php?menu=pensionados&id_linea=' . $lineaPensionadosId);
         }
     }
 
-    $lineasPensionados = $pensionadosModel->listarLineas();
+    $lineasPensionados = $lineaModelPensionados->listar();
     $lineaPensionadosSeleccionada = null;
     if ($busquedaPensionados !== '') {
         $lineaPensionadosSeleccionada = $pensionadosModel->buscarLineaExacta($busquedaPensionados);
@@ -428,7 +488,7 @@ else if ($menu=='pensionados'){
             $lineaPensionadosId = (int) $lineaPensionadosSeleccionada['id_linea'];
         } else {
             $lineaPensionadosId = 0;
-            $errorBusquedaPensionados = 'La línea no está registrada. Escribe exactamente el nombre agregado en la interfaz de Línea.';
+            $errorBusquedaPensionados = 'La línea no está registrada. Escribe exactamente el nombre del catálogo en la pestaña Líneas.';
         }
     }
 
@@ -450,39 +510,7 @@ else if ($menu=='pensionados'){
 }
 
 else if ($menu=='linea'){
-    require_once 'models/LineaModel.php';
-    require_once 'controllers/LineaController.php';
-
-    $lineaModel = new LineaModel((new Database())->getConnection());
-    $lineaController = new LineaController($lineaModel);
-    $mensajeLinea = null;
-    $mensajeBusquedaLinea = null;
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        verify_csrf_token();
-        $mensajeLinea = $lineaController->procesar(
-            (string) ($_POST['accion'] ?? ''),
-            $_POST
-        );
-    }
-
-    $busquedaLinea = trim((string) ($_GET['buscar'] ?? ''));
-    $lineas = $lineaModel->listar($busquedaLinea);
-    if ($busquedaLinea !== '' && !$lineas) {
-        $mensajeBusquedaLinea = [
-            'tipo' => 'danger',
-            'mensaje' => 'La linea esta mal escrita o no esta registrada. Escribe el nombre completo.',
-        ];
-    }
-    $lineaSeleccionadaId = (int) ($_GET['id_linea'] ?? $_POST['id_linea'] ?? 0);
-    $lineaSeleccionada = $lineaSeleccionadaId > 0
-        ? $lineaModel->obtener($lineaSeleccionadaId)
-        : null;
-    $camionesPensionados = $lineaSeleccionada
-        ? $lineaModel->listarCamionesPensionados($lineaSeleccionadaId)
-        : [];
-
-    include 'views/Linea.php';
+    redirect('index.php?menu=pensionados&tab=lineas');
 }
 
 else if ($menu === 'control_diario') {
@@ -497,6 +525,8 @@ else if ($menu === 'control_diario') {
     if (!$controlDiarioModel->tieneAcceso($usuarioControlDiario)) {
         abort(403, 'No tienes permiso para acceder a Control diario.');
     }
+    $permiteFijarFolioInicialControlDiario = $controlDiarioModel->esAdministrador($usuarioControlDiario)
+        && $controlDiarioModel->obtenerSiguienteFolio() === 1;
     $siguienteFolioControlDiario = str_pad(
         (string) $controlDiarioModel->obtenerSiguienteFolio(),
         4,
@@ -504,9 +534,9 @@ else if ($menu === 'control_diario') {
         STR_PAD_LEFT
     );
 
-    $vistaControlDiario = $_GET['vista'] ?? 'entrada';
+    $vistaControlDiario = $_GET['vista'] ?? 'listado';
     if (!is_string($vistaControlDiario) || !in_array($vistaControlDiario, ['entrada', 'salida', 'listado', 'reporte', 'fondo', 'material', 'imprimir'], true)) {
-        $vistaControlDiario = 'entrada';
+        $vistaControlDiario = 'listado';
     }
 
     $mensajeControlDiario = $_SESSION['control_diario_mensaje'] ?? null;
@@ -603,6 +633,11 @@ else if ($menu === 'control_diario') {
         }
     }
 
+    if ($vistaControlDiario !== 'imprimir') {
+        $indicadoresControlDiario = $controlDiarioModel->obtenerIndicadoresDiarios();
+        $fondoControlDiario = $controlDiarioModel->obtenerResumenFondo();
+    }
+
     if ($vistaControlDiario === 'imprimir') {
         $folioImpresion = filter_var(
             $_GET['folio'] ?? null,
@@ -655,7 +690,6 @@ else if ($menu === 'control_diario') {
         $boletosControlDiario = $vistaControlDiario === 'listado'
             ? $controlDiarioModel->listarDelDia($fechaControlDiario, $busquedaControlDiario)
             : [];
-        $fondoControlDiario = $controlDiarioModel->obtenerResumenFondo();
         $egresosControlDiario = $vistaControlDiario === 'fondo'
             ? $controlDiarioModel->listarEgresosFondoDelDia($fechaControlDiario)
             : [];

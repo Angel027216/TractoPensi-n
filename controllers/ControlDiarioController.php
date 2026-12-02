@@ -16,7 +16,7 @@ class ControlDiarioController
         };
 
         $boleto = [
-            'folio' => $texto('folio'),
+            'folio' => '',
             'operador_empresa' => $texto('operador_empresa'),
             'marca_trailer' => $texto('marca_trailer'),
             'placa_tracto' => strtoupper($texto('placa_tracto')),
@@ -25,6 +25,12 @@ class ControlDiarioController
             'tipo_unidad' => $texto('tipo_unidad'),
             'categoria_tarifa' => $texto('categoria_tarifa'),
         ];
+
+        $puedeFijarFolioInicial = $this->modelo->esAdministrador($usuarioId)
+            && $this->modelo->obtenerSiguienteFolio() === 1;
+        if ($puedeFijarFolioInicial) {
+            $boleto['folio'] = $texto('folio');
+        }
 
         $errores = [];
         $longitudes = [
@@ -37,8 +43,8 @@ class ControlDiarioController
 
         $folioInicio = null;
         if ($boleto['folio'] !== '') {
-            if (!preg_match('/^\d{4}$/', $boleto['folio'])) {
-                $errores[] = 'El número de folio debe tener exactamente 4 dígitos.';
+            if (!preg_match('/^\d{4}$/', $boleto['folio']) || (int) $boleto['folio'] < 1) {
+                $errores[] = 'El número de folio debe tener 4 dígitos y ser mayor que cero.';
             } else {
                 $folioInicio = (int) $boleto['folio'];
             }

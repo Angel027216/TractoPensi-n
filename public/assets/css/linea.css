@@ -274,3 +274,11 @@
   -webkit-text-fill-color: #ffffff;
   background: rgba(19, 105, 195, .32) !important;
 }
+
+.app-lineas label {
+  color: #dceaff !important;
+  -webkit-text-fill-color: #dceaff;
+  font-size: .88rem !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}

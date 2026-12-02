@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/AccesosModel.php';
+
 class MiCamionModel {
     public const MARCAS_COMUNES = [
         'Freightliner',
@@ -114,25 +116,7 @@ class MiCamionModel {
 
     private function registrarEntradaInicial(int $idUsuario, int $idCamion, ?string $fecha, ?string $hora): void
     {
-        $tablaAccesos = $this->db->query("SHOW TABLES LIKE 'accesos'")->fetch();
-        if (!$tablaAccesos) {
-            $this->db->exec(
-                "CREATE TABLE accesos (
-                    id_acceso INT AUTO_INCREMENT PRIMARY KEY,
-                    id_usuario INT NOT NULL,
-                    id_camion INT NOT NULL,
-                    tipo VARCHAR(10) NOT NULL,
-                    fecha DATE NOT NULL,
-                    hora TIME NOT NULL,
-                    observaciones VARCHAR(255) NULL,
-                    KEY idx_accesos_usuario (id_usuario),
-                    KEY idx_accesos_camion (id_camion),
-                    CONSTRAINT fk_accesos_camion_micamion
-                        FOREIGN KEY (id_camion) REFERENCES camiones(id_camion)
-                        ON UPDATE RESTRICT ON DELETE CASCADE
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-            );
-        }
+        (new AccesosModel($this->db))->asegurarTabla();
 
         $stmt = $this->db->prepare(
             "INSERT INTO accesos (id_usuario, id_camion, tipo, fecha, hora, observaciones)
@@ -145,40 +129,113 @@ class MiCamionModel {
      * Actualiza datos del camión
      */
     public function actualizar($id_camion, $placa, $modelo, $fecha, $hora, $estado, $marca = '', $color = '', $anio = '') {
-        $sql = "UPDATE camiones
-                SET placa = ?, marca = ?, modelo = ?, color = ?, anio = ?,
-                    fecha_entrada = ?, hora_entrada = ?, estado = ?
-                WHERE id_camion = ?";
-        $stmt = $this->db->prepare($sql);
-        return $stmt->execute([
-            strtoupper($placa),
-            $marca !== '' ? $marca : null,
-            $modelo,
-            $color !== '' ? $color : null,
-            $anio !== '' ? $anio : null,
-            $fecha,
-            $hora,
-            $estado,
-            $id_camion,
-        ]);
+        (new AccesosModel($this->db))->asegurarTabla();
+        $this->db->beginTransaction();
+
+        try {
+            $camionStmt = $this->db->prepare(
+                'SELECT id_camion, id_usuario, estado FROM camiones WHERE id_camion = ? FOR UPDATE'
+            );
+            $camionStmt->execute([$id_camion]);
+            $camion = $camionStmt->fetch();
+            if (!$camion) {
+                $this->db->commit();
+                return false;
+            }
+
+            $sql = "UPDATE camiones
+                    SET placa = ?, marca = ?, modelo = ?, color = ?, anio = ?,
+                        fecha_entrada = ?, hora_entrada = ?, estado = ?
+                    WHERE id_camion = ?";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                strtoupper($placa),
+                $marca !== '' ? $marca : null,
+                $modelo,
+                $color !== '' ? $color : null,
+                $anio !== '' ? $anio : null,
+                $fecha,
+                $hora,
+                $estado,
+                $id_camion,
+            ]);
+
+            $this->registrarAccesoPorCambioEstado($camion, (string) $estado);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /**
      * Cambia estado del camión
      */
     public function cambiarEstado($id_camion, $estado) {
-        $sql = "UPDATE camiones SET estado = ? WHERE id_camion = ?";
-        $stmt = $this->db->prepare($sql);
-        return $stmt->execute([$estado, $id_camion]);
+        (new AccesosModel($this->db))->asegurarTabla();
+        $this->db->beginTransaction();
+
+        try {
+            $camionStmt = $this->db->prepare(
+                'SELECT id_camion, id_usuario, estado FROM camiones WHERE id_camion = ? FOR UPDATE'
+            );
+            $camionStmt->execute([$id_camion]);
+            $camion = $camionStmt->fetch();
+            if (!$camion) {
+                $this->db->commit();
+                return false;
+            }
+
+            $stmt = $this->db->prepare('UPDATE camiones SET estado = ? WHERE id_camion = ?');
+            $stmt->execute([$estado, $id_camion]);
+            $this->registrarAccesoPorCambioEstado($camion, (string) $estado);
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    private function registrarAccesoPorCambioEstado(array $camion, string $estadoNuevo): void
+    {
+        $estadoAnterior = (string) ($camion['estado'] ?? '');
+        if ($estadoAnterior === $estadoNuevo) {
+            return;
+        }
+
+        if ($estadoAnterior === 'en_pension' && $estadoNuevo === 'fuera_de_pension') {
+            $tipo = 'salida';
+            $observaciones = 'Salida registrada al actualizar el estado del camión';
+        } elseif ($estadoAnterior === 'fuera_de_pension' && $estadoNuevo === 'en_pension') {
+            $tipo = 'entrada';
+            $observaciones = 'Entrada registrada al actualizar el estado del camión';
+        } else {
+            return;
+        }
+
+        $stmt = $this->db->prepare(
+            'INSERT INTO accesos (id_usuario, id_camion, tipo, fecha, hora, observaciones)
+             SELECT id_usuario, id_camion, ?, CURDATE(), CURTIME(), ?
+             FROM camiones
+             WHERE id_camion = ?'
+        );
+        $stmt->execute([$tipo, $observaciones, (int) $camion['id_camion']]);
     }
 
     /**
      * Elimina un camión
      */
-    public function eliminar($id_camion) {
-        $sql = "DELETE FROM camiones WHERE id_camion = ?";
+    public function eliminar(int $id_camion, int $id_usuario): bool {
+        $sql = "DELETE FROM camiones WHERE id_camion = ? AND id_usuario = ?";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([$id_camion]);
+        $stmt->execute([$id_camion, $id_usuario]);
+        return $stmt->rowCount() === 1;
     }
 
 }

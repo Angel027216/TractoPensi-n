@@ -37,9 +37,9 @@ $gastosFondoDelDia = array_sum(array_map(
     <title>Reporte diario - Tracto Pensión</title>
     <link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="public/assets/vendors/css/vendor.bundle.base.css">
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
     <link rel="stylesheet" href="public/assets/css/dashboard.css?v=control-20261122">
-    <link rel="stylesheet" href="public/assets/css/control-diario.css?v=control-20261127">
+    <link rel="stylesheet" href="public/assets/css/control-diario.css?v=labels-20261202">
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121">
     <style>
         @media print {
@@ -89,6 +89,8 @@ $gastosFondoDelDia = array_sum(array_map(
                     </button>
                 </div>
 
+                <?php include 'views/includes/ControlDiarioIndicadoresView.php'; ?>
+
                 <?php if ($mensajeControlDiario): ?>
                     <div class="alert alert-<?= e((string) $mensajeControlDiario['tipo']) ?>" role="alert">
                         <?= e((string) $mensajeControlDiario['mensaje']) ?>
@@ -97,13 +99,13 @@ $gastosFondoDelDia = array_sum(array_map(
 
                 <nav class="control-diario-toolbar no-print" aria-label="Opciones de control diario">
                     <div class="control-diario-tabs">
-                        <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=entrada"><i class="mdi mdi-ticket-plus"></i>Registrar boleto</a>
-                        <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=salida"><i class="mdi mdi-cash-register"></i>Salida y cobro</a>
                         <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=listado"><i class="mdi mdi-format-list-bulleted"></i>Boletos del día</a>
+                        <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=salida"><i class="mdi mdi-cash-register"></i>Salida y cobro</a>
                         <a class="control-diario-tab active" href="index.php?menu=control_diario&amp;vista=reporte"><i class="mdi mdi-chart-bar"></i>Reporte diario</a>
                         <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=fondo"><i class="mdi mdi-wallet"></i>Fondo de cambio</a>
                         <a class="control-diario-tab" href="index.php?menu=control_diario&amp;vista=material"><i class="mdi mdi-lan"></i>Material por turno</a>
                     </div>
+                    <a class="control-diario-register-button" href="index.php?menu=control_diario&amp;vista=entrada"><i class="mdi mdi-ticket-plus"></i>Registrar boleto</a>
                 </nav>
 
                 <form method="get" action="index.php" class="card border-0 shadow-sm mb-4 no-print">
@@ -126,14 +128,6 @@ $gastosFondoDelDia = array_sum(array_map(
                 </form>
 
                 <div class="row">
-                    <div class="col-sm-6 col-xl">
-                        <div class="card border-0 shadow-sm mb-3">
-                            <div class="card-body">
-                                <p class="text-muted mb-1">Activos ahora</p>
-                                <h3 class="mb-0"><?= (int) ($reporteControlDiario['boletos_activos'] ?? 0) ?></h3>
-                            </div>
-                        </div>
-                    </div>
                     <div class="col-sm-6 col-xl">
                         <div class="card border-0 shadow-sm mb-3">
                             <div class="card-body">

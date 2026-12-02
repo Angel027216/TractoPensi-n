@@ -15,7 +15,7 @@
     <!-- inject:css -->
     <!-- endinject -->
     <!-- Layout styles -->
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
     <!-- End layout styles -->
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
   </head>

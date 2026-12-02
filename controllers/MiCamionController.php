@@ -25,7 +25,9 @@ class MiCamionController {
             ? $seccionSolicitada
             : 'visualizar';
         $mensajeCamion = $_SESSION['mensaje_camion'] ?? '';
+        $tipoMensajeCamion = $_SESSION['tipo_mensaje_camion'] ?? 'success';
         unset($_SESSION['mensaje_camion']);
+        unset($_SESSION['tipo_mensaje_camion']);
         $camionRegistradoQuery = $_GET['camion_registrado'] ?? null;
         $idCamionRegistrado = is_string($camionRegistradoQuery)
             ? filter_var($camionRegistradoQuery, FILTER_VALIDATE_INT)
@@ -77,7 +79,7 @@ class MiCamionController {
         $placaCaja = strtoupper($leerCampo('placa_caja'));
         $operadorEmpresa = $leerCampo('operador_empresa');
         $marca = $leerCampo('marca');
-        $modelo = $leerCampo('modelo');
+        $modelo = '';
         $color = $leerCampo('color');
         $fechaEntrada = $leerCampo('fecha');
         $horaEntrada = $leerCampo('hora');
@@ -103,13 +105,11 @@ class MiCamionController {
             || $operadorEmpresa === ''
             || mb_strlen($operadorEmpresa, 'UTF-8') > 150
             || !in_array($marca, MiCamionModel::MARCAS_COMUNES, true)
-            || $modelo === ''
-            || mb_strlen($modelo, 'UTF-8') > 100
             || !in_array($color, MiCamionModel::COLORES_COMUNES, true)
         ) {
             $this->responderJson([
                 'exito' => false,
-                'mensaje' => 'Verifica operador o empresa, placas, marca, modelo y color. El tracto debe usar 00-AA-0A y la caja 000-AA-0 o 00-AA-0A.',
+                'mensaje' => 'Verifica operador o empresa, placas, marca y color. El tracto debe usar 00-AA-0A y la caja 000-AA-0 o 00-AA-0A.',
             ], 422);
         }
 
@@ -280,34 +280,97 @@ class MiCamionController {
         }
     }
 
+    public function cambiarEstado(): void {
+        $idUsuario = (int) ($_SESSION['usuario_id'] ?? 0);
+        $idCamion = filter_var($_POST['id_camion'] ?? null, FILTER_VALIDATE_INT);
+        if ($idUsuario < 1 || $idCamion === false || $idCamion === null || $idCamion < 1) {
+            $_SESSION['mensaje_camion'] = 'No se pudo identificar el camión para actualizar su acceso.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
+        }
+
+        $camion = $this->micamionmodel->obtenerPorId((int) $idCamion);
+        if (!$camion || (int) $camion['id_usuario'] !== $idUsuario) {
+            $_SESSION['mensaje_camion'] = 'No se encontró el camión o no tienes permiso para actualizarlo.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
+        }
+
+        $estadoActual = (string) ($camion['estado'] ?? '');
+        if ($estadoActual === 'en_pension') {
+            $estadoNuevo = 'fuera_de_pension';
+            $mensajeExito = 'Salida registrada; el movimiento ya aparece en Accesos.';
+        } elseif ($estadoActual === 'fuera_de_pension') {
+            $estadoNuevo = 'en_pension';
+            $mensajeExito = 'Entrada registrada; el movimiento ya aparece en Accesos.';
+        } else {
+            $_SESSION['mensaje_camion'] = 'Solo se puede registrar entrada o salida cuando el camión está en pensión o fuera de ella.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
+        }
+
+        try {
+            if (!$this->micamionmodel->cambiarEstado((int) $idCamion, $estadoNuevo)) {
+                $_SESSION['mensaje_camion'] = 'No fue posible actualizar el estado del camión.';
+                $_SESSION['tipo_mensaje_camion'] = 'error';
+                redirect('index.php?menu=micamion&seccion=visualizar');
+            }
+        } catch (PDOException $e) {
+            logger('No se pudo registrar un movimiento de acceso del camión.', [
+                'usuario_id' => $idUsuario,
+                'id_camion' => (int) $idCamion,
+                'error' => $e->getMessage(),
+            ]);
+            $_SESSION['mensaje_camion'] = 'No fue posible registrar el movimiento. Inténtalo nuevamente.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
+        }
+
+        $_SESSION['mensaje_camion'] = $mensajeExito;
+        $_SESSION['tipo_mensaje_camion'] = 'success';
+        redirect('index.php?menu=micamion&seccion=visualizar');
+    }
+
     /**
      * Elimina un camión
      */
     public function eliminar(): void {
         $id_usuario = $_SESSION['usuario_id'] ?? null;
         if (!$id_usuario) {
-            echo json_encode(['exito' => false, 'mensaje' => 'No autorizado']);
-            exit;
+            redirect('index.php?menu=login');
         }
 
-        $id_camion = $_POST['id_camion'] ?? null;
-        if (!$id_camion) {
-            echo json_encode(['exito' => false, 'mensaje' => 'ID de camión no especificado']);
-            exit;
+        $idCamion = filter_var($_POST['id_camion'] ?? null, FILTER_VALIDATE_INT);
+        if ($idCamion === false || $idCamion === null || $idCamion < 1) {
+            $_SESSION['mensaje_camion'] = 'No se pudo identificar el camión que deseas eliminar.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
         }
 
-        $camion = $this->micamionmodel->obtenerPorId($id_camion);
-        if (!$camion || $camion['id_usuario'] != $id_usuario) {
-            echo json_encode(['exito' => false, 'mensaje' => 'No autorizado']);
-            exit;
+        try {
+            if (!$this->micamionmodel->eliminar((int) $idCamion, (int) $id_usuario)) {
+                $_SESSION['mensaje_camion'] = 'No se encontró el camión o no tienes permiso para eliminarlo.';
+                $_SESSION['tipo_mensaje_camion'] = 'error';
+                redirect('index.php?menu=micamion&seccion=visualizar');
+            }
+        } catch (PDOException $e) {
+            logger('No se pudo eliminar un camión por registros relacionados.', [
+                'usuario_id' => (int) $id_usuario,
+                'id_camion' => (int) $idCamion,
+                'error' => $e->getMessage(),
+            ]);
+            $_SESSION['mensaje_camion'] = 'No se puede eliminar este camión porque tiene registros relacionados. Conserva su historial y consulta con la administración.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
         }
 
-        if ($this->micamionmodel->eliminar($id_camion)) {
-            logger($_SESSION['usuario_id'], "Eliminacion de camión", "camiones", $id_camion);
-            echo json_encode(['exito' => true, 'mensaje' => 'Camión eliminado correctamente']);
-        } else {
-            echo json_encode(['exito' => false, 'mensaje' => 'Error al eliminar el camión']);
-        }
+        logger('Eliminación de camión.', [
+            'usuario_id' => (int) $id_usuario,
+            'id_camion' => (int) $idCamion,
+        ]);
+        $_SESSION['mensaje_camion'] = 'Camión eliminado correctamente.';
+        $_SESSION['tipo_mensaje_camion'] = 'success';
+        redirect('index.php?menu=micamion&seccion=visualizar');
     }
 }
 ?>

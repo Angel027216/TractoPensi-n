@@ -23,9 +23,9 @@ $camion = null;
     <link rel="stylesheet" href="public/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css">
 
     <!-- Layout styles -->
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
-    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=table-text-20261121">
-    <link rel="stylesheet" href="public/assets/css/camiones.css?v=table-text-20261121">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
+    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=compact-banner-20261202">
+    <link rel="stylesheet" href="public/assets/css/camiones.css?v=compact-banner-20261202">
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
 </head>
 
@@ -51,10 +51,14 @@ $camion = null;
                         <h1>Camiones</h1>
                         <p>Registra camiones o consulta los que ya están guardados.</p>
                     </div>
+                    <img src="public/assets/images/Dashboar1.png" alt="" class="dashboard-truck" aria-hidden="true" loading="eager" decoding="async">
                 </section>
 
                 <?php if ($mensajeCamion !== ''): ?>
-                    <div class="camiones-alert" role="status"><i class="mdi mdi-check-circle"></i><?= e($mensajeCamion) ?></div>
+                    <div class="camiones-alert <?= $tipoMensajeCamion === 'error' ? 'error' : '' ?>" role="<?= $tipoMensajeCamion === 'error' ? 'alert' : 'status' ?>">
+                        <i class="mdi <?= $tipoMensajeCamion === 'error' ? 'mdi-alert-circle' : 'mdi-check-circle' ?>"></i>
+                        <?= e($mensajeCamion) ?>
+                    </div>
                 <?php endif; ?>
 
                 <nav class="camiones-toolbar" aria-label="Opciones de camiones">
@@ -121,10 +125,6 @@ $camion = null;
                                             </select>
                                         </div>
                                         <div class="camiones-field">
-                                            <label class="font-weight-bold">Modelo</label>
-                                            <input type="text" name="modelo" class="form-control" maxlength="100" required>
-                                        </div>
-                                        <div class="camiones-field">
                                             <label class="font-weight-bold">Color</label>
                                             <select name="color" class="form-control" required>
                                                 <option value="">Selecciona un color</option>
@@ -179,25 +179,29 @@ $camion = null;
                                         <th>Placa de caja</th>
                                         <th>Operador / Empresa</th>
                                         <th>Marca y modelo</th>
-                                        <th>Línea</th>
-                                        <th>Color</th>
-                                        <th>Año</th>
                                         <th>Entrada</th>
                                         <th>Estado</th>
+                                        <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($camiones as $indiceCamion => $camionRegistrado):
                                         $estadoCamion = strtolower((string) $camionRegistrado['estado']);
-                                        $nombreEstado = ucfirst(str_replace('_', ' ', (string) $camionRegistrado['estado']));
+                                        $nombreEstado = etiqueta_estado_camion((string) $camionRegistrado['estado']);
                                         $claseEstado = $estadoCamion === 'en_pension'
                                             ? 'success'
                                             : ($estadoCamion === 'mantenimiento' ? 'warning' : 'info');
-                                        $fechaEntradaCamion = trim(
+                                        $fechaEntradaCamionValor = trim(
                                             (string) ($camionRegistrado['fecha_entrada'] ?? '')
                                             . ' '
                                             . (string) ($camionRegistrado['hora_entrada'] ?? '')
                                         );
+                                        $fechaEntradaCamionTimestamp = $fechaEntradaCamionValor !== ''
+                                            ? strtotime($fechaEntradaCamionValor)
+                                            : false;
+                                        $fechaEntradaCamion = $fechaEntradaCamionTimestamp !== false
+                                            ? date('d/m/Y H:i', $fechaEntradaCamionTimestamp)
+                                            : '';
                                     ?>
                                         <tr
                                             id="camion-<?= (int) $camionRegistrado['id_camion'] ?>"
@@ -209,12 +213,37 @@ $camion = null;
                                             <td><strong><?= e((string) $camionRegistrado['placa']) ?></strong></td>
                                             <td><?= e((string) ($camionRegistrado['placa_caja'] ?? '—')) ?></td>
                                             <td><?= e((string) ($camionRegistrado['operador_empresa'] ?? '—')) ?></td>
-                                            <td><?= e(trim((string) ($camionRegistrado['marca'] ?? '') . ' ' . (string) $camionRegistrado['modelo'])) ?></td>
-                                            <td><?= e((string) ($camionRegistrado['nom_linea'] ?? '—')) ?></td>
-                                            <td><?= e((string) ($camionRegistrado['color'] ?? '—')) ?></td>
-                                            <td><?= e((string) ($camionRegistrado['anio'] ?? '—')) ?></td>
+                                            <td><?= e(trim((string) ($camionRegistrado['marca'] ?? '') . ' ' . (string) ($camionRegistrado['modelo'] ?? ''))) ?></td>
                                             <td><?= e($fechaEntradaCamion !== '' ? $fechaEntradaCamion : '—') ?></td>
                                             <td><span class="camiones-status <?= $claseEstado ?>"><?= e($nombreEstado) ?></span></td>
+                                            <td>
+                                                <div class="camiones-row-actions">
+                                                <?php if (in_array($estadoCamion, ['en_pension', 'fuera_de_pension'], true)): ?>
+                                                    <?php
+                                                        $tipoMovimiento = $estadoCamion === 'en_pension' ? 'salida' : 'entrada';
+                                                        $textoMovimiento = $estadoCamion === 'en_pension' ? 'Registrar salida' : 'Registrar entrada';
+                                                    ?>
+                                                    <form method="post" action="index.php?menu=micamion&amp;seccion=visualizar" class="camiones-state-form" data-placa="<?= e((string) $camionRegistrado['placa']) ?>" data-movimiento="<?= e($tipoMovimiento) ?>">
+                                                        <?= csrf_input() ?>
+                                                        <input type="hidden" name="accion" value="cambiar_estado">
+                                                        <input type="hidden" name="id_camion" value="<?= (int) $camionRegistrado['id_camion'] ?>">
+                                                        <button type="submit" class="camiones-state-button">
+                                                            <i class="mdi <?= $tipoMovimiento === 'salida' ? 'mdi-truck-remove-outline' : 'mdi-truck-check-outline' ?>" aria-hidden="true"></i>
+                                                            <?= e($textoMovimiento) ?>
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
+                                                <form method="post" action="index.php?menu=micamion&amp;seccion=visualizar" class="camiones-delete-form" data-placa="<?= e((string) $camionRegistrado['placa']) ?>">
+                                                    <?= csrf_input() ?>
+                                                    <input type="hidden" name="accion" value="eliminar">
+                                                    <input type="hidden" name="id_camion" value="<?= (int) $camionRegistrado['id_camion'] ?>">
+                                                    <button type="submit" class="camiones-delete-button" aria-label="Eliminar camión con placa <?= e((string) $camionRegistrado['placa']) ?>">
+                                                        <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i>
+                                                        Eliminar
+                                                    </button>
+                                                </form>
+                                                </div>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -271,6 +300,25 @@ if (formularioCamion) {
 
 const camionesTabla = document.getElementById('camionesTable');
 if (camionesTabla) {
+    camionesTabla.querySelectorAll('.camiones-delete-form').forEach(function(formulario) {
+        formulario.addEventListener('submit', function(event) {
+            const placaCamion = formulario.dataset.placa || '';
+            if (!window.confirm('¿Eliminar el camión con placa ' + placaCamion + '? Esta acción no se puede deshacer.')) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    camionesTabla.querySelectorAll('.camiones-state-form').forEach(function(formulario) {
+        formulario.addEventListener('submit', function(event) {
+            const placaCamion = formulario.getAttribute('data-placa') || 'este camión';
+            const movimiento = formulario.getAttribute('data-movimiento') || 'movimiento';
+            if (!window.confirm('¿Registrar ' + movimiento + ' para el camión ' + placaCamion + '?')) {
+                event.preventDefault();
+            }
+        });
+    });
+
     const filasCamiones = Array.from(camionesTabla.querySelectorAll('[data-camion-row]'));
     const busquedaCamiones = document.getElementById('camionesSearch');
     const filtroEstadoCamiones = document.getElementById('camionesStatusFilter');

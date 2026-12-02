@@ -18,6 +18,9 @@ class AccesosController {
             exit;
         }
 
+        $this->accesosmodel->asegurarTabla();
+        $this->accesosmodel->sincronizarEntradasIniciales((int) $id_usuario);
+        $this->accesosmodel->sincronizarBoletosDiarios((int) $id_usuario);
         $accesos = $this->accesosmodel->obtenerPorUsuario($id_usuario);
         $estadisticas = $this->accesosmodel->obtenerEstadisticas($id_usuario);
         $accesos_hoy = $this->accesosmodel->obtenerDelDia($id_usuario);
@@ -33,6 +36,7 @@ class AccesosController {
             echo json_encode(['exito' => false, 'mensaje' => 'No autorizado']);
             exit;
         }
+        $this->accesosmodel->asegurarTabla();
 
         $id_camion = $_POST['id_camion'] ?? null;
         $tipo = $_POST['tipo'] ?? 'entrada'; // entrada o salida

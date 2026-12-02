@@ -42,6 +42,74 @@
   margin: 0 0 15px;
 }
 
+.app-control-diario .control-diario-indicators {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.app-control-diario .control-diario-indicator {
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid rgba(58, 143, 240, .24);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(18, 88, 167, .25), rgba(16, 42, 72, .6));
+  color: #dceaff;
+  text-decoration: none;
+}
+
+.app-control-diario a.control-diario-indicator:hover {
+  border-color: rgba(82, 164, 255, .55);
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-control-diario .control-diario-indicator-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(63, 151, 255, .24);
+  border-radius: 11px;
+  background: rgba(19, 105, 195, .2);
+  color: #63b2ff;
+  font-size: 1.25rem;
+}
+
+.app-control-diario .control-diario-indicator:first-child .control-diario-indicator-icon {
+  color: #42d889;
+}
+
+.app-control-diario .control-diario-indicator-copy,
+.app-control-diario .control-diario-indicator-copy small,
+.app-control-diario .control-diario-indicator-copy strong {
+  display: block;
+}
+
+.app-control-diario .control-diario-indicator-copy {
+  min-width: 0;
+}
+
+.app-control-diario .control-diario-indicator-copy small {
+  margin-bottom: 3px;
+  color: #91a7c3;
+  font-size: .72rem;
+}
+
+.app-control-diario .control-diario-indicator-copy strong {
+  overflow: hidden;
+  color: #edf5ff;
+  font-size: 1.08rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-control-diario .control-diario-heading > div {
   display: flex;
   align-items: center;
@@ -67,47 +135,12 @@
   font-size: .78rem;
 }
 
-.app-control-diario .control-fondo-badge {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 178px;
-  padding: 8px 13px;
-  border: 1px solid rgba(58, 143, 240, .24);
-  border-radius: 999px;
-  background: linear-gradient(100deg, rgba(18, 88, 167, .27), rgba(16, 42, 72, .55));
-  color: #dceaff;
-  text-decoration: none;
-}
-
-.app-control-diario .control-fondo-badge:hover {
-  border-color: rgba(82, 164, 255, .55);
-  color: #fff;
-  text-decoration: none;
-}
-
-.app-control-diario .control-fondo-badge > i {
-  color: #42d889;
-  font-size: 1.35rem;
-}
-
-.app-control-diario .control-fondo-badge span,
-.app-control-diario .control-fondo-badge small,
-.app-control-diario .control-fondo-badge strong {
-  display: block;
-}
-
-.app-control-diario .control-fondo-badge small {
-  color: #91a7c3;
-  font-size: .62rem;
-}
-
-.app-control-diario .control-fondo-badge strong {
-  color: #edf5ff;
-  font-size: .76rem;
-}
-
 .app-control-diario .control-diario-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 15px;
 }
 
@@ -147,6 +180,37 @@
   background: linear-gradient(105deg, #0877f9, #0864db);
   box-shadow: 0 7px 18px rgba(0, 105, 235, .26);
   color: #fff;
+}
+
+.app-control-diario .control-diario-register-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid #3997ff;
+  border-radius: 9px;
+  background: linear-gradient(105deg, #1687ff, #0864db);
+  box-shadow: 0 7px 18px rgba(0, 105, 235, .26);
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-control-diario .control-diario-register-button:hover,
+.app-control-diario .control-diario-register-button:focus-visible {
+  border-color: #75bdff;
+  background: linear-gradient(105deg, #3097ff, #0b70ed);
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-control-diario .control-diario-register-button:focus-visible {
+  outline: 2px solid #75bdff;
+  outline-offset: 2px;
 }
 
 .app-control-diario .card {
@@ -320,10 +384,6 @@
     min-height: 112px;
   }
 
-  .app-control-diario .control-fondo-badge {
-    min-width: 0;
-  }
-
   .app-control-diario .control-diario-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -331,6 +391,11 @@
 
   .app-control-diario .control-diario-tab {
     padding: 8px 9px;
+  }
+
+  .app-control-diario .control-diario-indicator {
+    gap: 8px;
+    padding: 11px;
   }
 }
 
@@ -347,12 +412,16 @@
     align-items: flex-start;
   }
 
-  .app-control-diario .control-fondo-badge {
-    display: none;
+  .app-control-diario .control-diario-indicators {
+    grid-template-columns: 1fr;
   }
 
   .app-control-diario .control-diario-tabs {
     grid-template-columns: 1fr;
+  }
+
+  .app-control-diario .control-diario-register-button {
+    width: 100%;
   }
 
   .app-control-diario .card-body {
@@ -460,6 +529,12 @@
 .app-control-diario .card textarea::placeholder {
   color: #c0d1e5 !important;
   -webkit-text-fill-color: #c0d1e5;
+  opacity: 1;
+}
+
+.app-control-diario #placa_tracto::placeholder {
+  color: #9aabc0 !important;
+  -webkit-text-fill-color: #9aabc0;
   opacity: 1;
 }
 
@@ -659,4 +734,14 @@
 .app-control-diario .card .form-control {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff;
+}
+
+.app-control-diario label,
+.app-control-diario .card label,
+.app-control-diario .card .form-group label {
+  color: #dceaff !important;
+  -webkit-text-fill-color: #dceaff;
+  font-size: .88rem !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
 }

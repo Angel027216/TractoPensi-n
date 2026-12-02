@@ -12,7 +12,9 @@ class PensionadosModel
     {
         $sql = "SELECT
                     c.id_camion,
+            c.id_linea AS id_linea,
                     c.placa,
+                    c.marca,
                     c.modelo,
                     c.estado AS estado_camion,
                     u.nombre AS pensionado,
@@ -91,7 +93,7 @@ class PensionadosModel
 
     public function listarCamionesParaAsignar(int $idLinea = 0): array
     {
-        $sql = 'SELECT c.id_camion, c.placa, c.modelo, c.id_linea,
+        $sql = 'SELECT c.id_camion, c.placa, c.marca, c.modelo, c.id_linea,
                        l.nom_linea, u.nombre AS propietario
                 FROM camiones c
                 LEFT JOIN linea l ON l.id_linea = c.id_linea
@@ -160,5 +162,68 @@ class PensionadosModel
         );
 
         return $stmt->execute([$idCamion]);
+    }
+
+    public function asignarProximoPago(int $idCamion, string $proximoPago): bool
+    {
+        $fecha = DateTimeImmutable::createFromFormat('!Y-m-d', $proximoPago);
+        $erroresFecha = DateTimeImmutable::getLastErrors();
+        if (
+            !$fecha
+            || ($erroresFecha !== false && ($erroresFecha['warning_count'] > 0 || $erroresFecha['error_count'] > 0))
+            || $fecha->format('Y-m-d') !== $proximoPago
+        ) {
+            throw new InvalidArgumentException('Selecciona una fecha válida para el próximo pago.');
+        }
+
+        $stmt = $this->db->prepare(
+            'INSERT INTO pensionados (id_usuario, id_camion, estado_cuenta)
+             SELECT c.id_usuario, c.id_camion, ?
+             FROM camiones c
+             INNER JOIN linea l ON l.id_linea = c.id_linea
+             WHERE c.id_camion = ?
+               AND c.id_linea IS NOT NULL
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM pensionados p
+                   WHERE p.id_usuario = c.id_usuario
+                     AND p.id_camion = c.id_camion
+               )'
+        );
+        if (!$stmt->execute(['al_corriente', $idCamion])) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE pensionados p
+             INNER JOIN camiones c
+                ON c.id_camion = p.id_camion
+                AND c.id_usuario = p.id_usuario
+             INNER JOIN linea l ON l.id_linea = c.id_linea
+             SET p.proximo_pago = ?
+             WHERE c.id_camion = ? AND c.id_linea IS NOT NULL'
+        );
+        if (!$stmt->execute([$proximoPago, $idCamion])) {
+            return false;
+        }
+        if ($stmt->rowCount() > 0) {
+            return true;
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT 1
+             FROM pensionados p
+             INNER JOIN camiones c
+                ON c.id_camion = p.id_camion
+                AND c.id_usuario = p.id_usuario
+             INNER JOIN linea l ON l.id_linea = c.id_linea
+             WHERE c.id_camion = ?
+               AND c.id_linea IS NOT NULL
+               AND p.proximo_pago = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$idCamion, $proximoPago]);
+
+        return (bool) $stmt->fetchColumn();
     }
 }

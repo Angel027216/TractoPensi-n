@@ -1,6 +1,19 @@
 <?php
 function SideBarView(){
     $menuActual = (string) ($_GET['menu'] ?? 'panel');
+    global $esAdministrador;
+    $enlaceBitacora = !empty($esAdministrador)
+        ? "
+            <li class='nav-item " . ($menuActual === 'bitacora' ? 'active' : '') . "'>
+              <a class='nav-link' href='?menu=bitacora'>
+                <span class='icon-bg'>
+                  <i class='mdi mdi-clipboard-text-clock menu-icon'></i>
+                </span>
+                <span class='menu-title'>Bitácora</span>
+              </a>
+            </li>
+        "
+        : '';
     return "
      <nav class='sidebar sidebar-offcanvas' id='sidebar'>
           <ul class='nav'>
@@ -33,14 +46,7 @@ function SideBarView(){
               </a>
             </li>
 
-            <li class='nav-item " . ($menuActual === 'historial' ? 'active' : '') . "'>
-              <a class='nav-link' href='?menu=historial'>
-                <span class='icon-bg'>
-                  <i class='mdi mdi-history menu-icon'></i>
-                </span>
-                <span class='menu-title'>Historial</span>
-              </a>
-            </li>
+            $enlaceBitacora
 
             <li class='nav-item " . ($menuActual === 'accesos' ? 'active' : '') . "'>
               <a class='nav-link' href='?menu=accesos'>
@@ -69,26 +75,7 @@ function SideBarView(){
               </a>
             </li>
 
-            <li class='nav-item " . ($menuActual === 'linea' ? 'active' : '') . "'>
-              <a class='nav-link' href='?menu=linea'>
-                <span class='icon-bg'>
-                  <i class='mdi mdi-source-branch menu-icon'></i>
-                </span>
-                <span class='menu-title'>Linea</span>
-              </a>
-            </li>
-
-            <li class='nav-item sidebar-user-actions'>
-              <div class='sidebar-user-menu'>
-                <a href='#' class='nav-link'><i class='mdi mdi-settings menu-icon'></i>
-                  <span class='menu-title'>Configuraciones</span>
-                </a>
-              </div>
-            </li>
-            
-            
           </ul>
-          <div class='sidebar-trailer' role='presentation' aria-hidden='true'></div>
         </nav>
     ";
 }

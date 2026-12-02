@@ -216,8 +216,7 @@ body.sidebar-icon-only .sidebar {
 }
 
 body.sidebar-icon-only .sidebar .nav-category,
-body.sidebar-icon-only .sidebar .menu-title,
-body.sidebar-icon-only .sidebar .sidebar-user-actions .menu-title {
+body.sidebar-icon-only .sidebar .menu-title {
   display: none !important;
 }
 
@@ -243,10 +242,6 @@ body.sidebar-icon-only .sidebar .nav .nav-item .icon-bg i {
   font-size: 1.35rem;
 }
 
-body.sidebar-icon-only .sidebar .sidebar-user-actions {
-  margin-top: 1rem !important;
-}
-
 body.sidebar-icon-only .page-body-wrapper {
   margin-left: 70px !important;
   width: calc(100% - 70px) !important;
@@ -265,7 +260,7 @@ body.sidebar-icon-only .page-body-wrapper {
   text-transform: uppercase !important;
 }
 
-.sidebar .nav > .nav-item:not(.nav-category):not(.sidebar-user-actions) {
+.sidebar .nav > .nav-item:not(.nav-category) {
   padding-left: 0 !important;
   padding-right: 0 !important;
   width: 100%;
@@ -325,44 +320,6 @@ body.sidebar-icon-only .page-body-wrapper {
 .sidebar .nav .nav-item .menu-title {
   font-size: 0.86rem !important;
   font-weight: 800 !important;
-}
-
-.sidebar .nav .sidebar-user-actions {
-  border-top: 0 !important;
-  margin-top: 1.3rem !important;
-  padding-top: 0.8rem !important;
-}
-
-.sidebar {
-  padding-bottom: 104px !important;
-}
-
-.sidebar .sidebar-user-menu {
-  padding-left: 1.25rem !important;
-}
-
-.sidebar .sidebar-user-menu .nav-link {
-  justify-content: flex-start;
-  padding-left: .35rem !important;
-}
-
-.sidebar .sidebar-trailer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 92px;
-  overflow: hidden;
-  border: 0;
-  background-color: #081426;
-  background-image: url("../images/Dashboar1-sidebar.png?v=20261122");
-  background-position: center 62%;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-}
-
-.sidebar .sidebar-trailer img {
-  display: none;
 }
 
 .page-header {
@@ -1188,8 +1145,7 @@ html body.app-profile-page input:autofill:active {
   }
 
   body.sidebar-icon-only .sidebar .nav-category,
-  body.sidebar-icon-only .sidebar .menu-title,
-  body.sidebar-icon-only .sidebar .sidebar-user-actions .menu-title {
+  body.sidebar-icon-only .sidebar .menu-title {
     display: block !important;
   }
 

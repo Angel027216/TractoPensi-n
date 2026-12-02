@@ -18,6 +18,7 @@ $materialesTurnoAbierto = is_array($turnoAbiertoControlDiario['materiales'] ?? n
     : [];
 $folioCreadoControlDiario = (int) ($folioCreadoControlDiario ?? 0);
 $folioSalidaControlDiario = (int) ($folioSalidaControlDiario ?? 0);
+$permiteFijarFolioInicialControlDiario = (bool) ($permiteFijarFolioInicialControlDiario ?? false);
 $formatoFolioControlDiario = static fn(int $folio): string =>
     str_pad((string) $folio, 4, '0', STR_PAD_LEFT);
 
@@ -57,9 +58,9 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
     <title>Control diario - Tracto Pensión</title>
     <link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="public/assets/vendors/css/vendor.bundle.base.css">
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
     <link rel="stylesheet" href="public/assets/css/dashboard.css?v=control-20261122">
-    <link rel="stylesheet" href="public/assets/css/control-diario.css?v=control-20261129">
+    <link rel="stylesheet" href="public/assets/css/control-diario.css?v=labels-20261202">
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121">
 </head>
 <body class="app-dashboard app-control-diario">
@@ -79,12 +80,7 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
                     <img src="public/assets/images/Dashboar1.png" alt="" class="dashboard-truck" aria-hidden="true" loading="eager" decoding="async">
                 </section>
 
-                <section class="control-diario-heading">
-                    <a class="control-fondo-badge" href="index.php?menu=control_diario&amp;vista=fondo">
-                        <i class="mdi mdi-wallet-outline"></i>
-                        <span><small>Fondo actual</small><strong><?= $fondoControlDiario ? '$' . e(number_format((float) $fondoControlDiario['saldo_actual'], 2)) : 'Sin configurar' ?></strong></span>
-                    </a>
-                </section>
+                <?php include 'views/includes/ControlDiarioIndicadoresView.php'; ?>
 
                 <?php if ($mensajeControlDiario): ?>
                     <div class="alert alert-<?= e((string) $mensajeControlDiario['tipo']) ?>" role="alert">
@@ -106,12 +102,10 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
 
                 <nav class="control-diario-toolbar" aria-label="Opciones de control diario">
                     <div class="control-diario-tabs">
-                        <a class="control-diario-tab <?= $vistaControlDiario === 'entrada' ? 'active' : '' ?>"
-                           href="index.php?menu=control_diario&amp;vista=entrada"><i class="mdi mdi-ticket-plus"></i>Registrar boleto</a>
-                        <a class="control-diario-tab <?= $vistaControlDiario === 'salida' ? 'active' : '' ?>"
-                           href="index.php?menu=control_diario&amp;vista=salida"><i class="mdi mdi-cash-register"></i>Salida y cobro</a>
                         <a class="control-diario-tab <?= $vistaControlDiario === 'listado' ? 'active' : '' ?>"
                            href="index.php?menu=control_diario&amp;vista=listado"><i class="mdi mdi-format-list-bulleted"></i>Boletos del día</a>
+                        <a class="control-diario-tab <?= $vistaControlDiario === 'salida' ? 'active' : '' ?>"
+                           href="index.php?menu=control_diario&amp;vista=salida"><i class="mdi mdi-cash-register"></i>Salida y cobro</a>
                         <a class="control-diario-tab <?= $vistaControlDiario === 'reporte' ? 'active' : '' ?>"
                            href="index.php?menu=control_diario&amp;vista=reporte"><i class="mdi mdi-chart-bar"></i>Reporte diario</a>
                         <a class="control-diario-tab <?= $vistaControlDiario === 'fondo' ? 'active' : '' ?>"
@@ -119,6 +113,8 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
                         <a class="control-diario-tab <?= $vistaControlDiario === 'material' ? 'active' : '' ?>"
                            href="index.php?menu=control_diario&amp;vista=material"><i class="mdi mdi-lan"></i>Material por turno</a>
                     </div>
+                    <a class="control-diario-register-button <?= $vistaControlDiario === 'entrada' ? 'active' : '' ?>"
+                       href="index.php?menu=control_diario&amp;vista=entrada"><i class="mdi mdi-ticket-plus"></i>Registrar boleto</a>
                 </nav>
 
                 <div class="control-diario-tabs-legacy d-none">
@@ -162,8 +158,16 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
                                         <label for="folio">No. de folio</label>
                                         <input class="form-control" type="text" id="folio" name="folio"
                                                inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
+                                               value="<?= $permiteFijarFolioInicialControlDiario ? '' : e($siguienteFolioControlDiario ?? '0001') ?>"
+                                               <?= $permiteFijarFolioInicialControlDiario ? '' : 'readonly aria-readonly="true"' ?>
                                                placeholder="<?= e($siguienteFolioControlDiario ?? '0001') ?>">
-                                        <small class="form-text text-muted">Formato de 4 dígitos. Puedes cambiar el primero; los siguientes serán consecutivos.</small>
+                                        <small class="form-text text-muted">
+                                            <?php if ($permiteFijarFolioInicialControlDiario): ?>
+                                                Solo el administrador puede fijar el folio inicial. Después, la secuencia será automática.
+                                            <?php else: ?>
+                                                Folio automático, único y de solo lectura.
+                                            <?php endif; ?>
+                                        </small>
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label for="operador_empresa">Operador o empresa</label>
@@ -191,10 +195,10 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
                                     <div class="form-group col-md-6 d-none" id="grupo_placa_tracto">
                                         <label for="placa_tracto">Placa principal</label>
                                         <input class="form-control text-uppercase" id="placa_tracto" name="placa_tracto"
-                                               placeholder="26-AA-4U" pattern="[0-9]{2}-[A-Za-z]{2}-[0-9][A-Za-z]"
+                                               placeholder="Ej. 26-AA-4U" pattern="[0-9]{2}-[A-Za-z]{2}-[0-9][A-Za-z]"
                                                title="Formato: 00-AA-0A, por ejemplo 26-AA-4U"
                                                maxlength="8">
-                                        <small class="form-text text-muted" id="ayuda_placa_principal">Ejemplo: 26-AA-4U</small>
+                                        <small class="form-text text-muted" id="ayuda_placa_principal">Formato: 00-AA-0A</small>
                                     </div>
                                     <div class="form-group col-md-6 d-none" id="grupo_placa_caja_1">
                                         <label for="placa_caja_1">Placa de caja 1</label>
@@ -751,11 +755,9 @@ $formatoFechaControlDiario = static function (?string $fecha): string {
             etiquetaTracto.textContent = esCamioneta
                 ? 'Placa de la camioneta'
                 : (esTorton ? 'Placa del torton' : 'Placa del tracto');
-            tracto.placeholder = '26-AA-4U';
+            tracto.placeholder = 'Ej. 26-AA-4U';
             if (ayudaTracto) {
-                ayudaTracto.textContent = esCamioneta
-                    ? 'Ejemplo camioneta: 26-AA-4U'
-                    : (esTorton ? 'Ejemplo torton: 26-AA-4U' : 'Ejemplo tracto: 26-AA-4U');
+                ayudaTracto.textContent = 'Formato: 00-AA-0A';
             }
 
             grupoCaja1.classList.toggle('d-none', !requiereCaja1);

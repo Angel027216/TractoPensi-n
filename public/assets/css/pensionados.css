@@ -94,6 +94,68 @@
   filter: saturate(.86) contrast(.94);
 }
 
+.app-pensionados .pensionados-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0 2px;
+  padding: 5px;
+  border: 1px solid var(--pensionados-border);
+  border-radius: 12px;
+  background: rgba(5, 20, 41, .72);
+}
+
+.app-pensionados .pensionados-tab {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #b7c9df;
+  font-size: .84rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.app-pensionados .pensionados-tab:hover,
+.app-pensionados .pensionados-tab:focus-visible {
+  border-color: rgba(57, 151, 255, .32);
+  background: rgba(19, 105, 195, .16);
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-pensionados .pensionados-tab.active {
+  border-color: #3997ff;
+  background: linear-gradient(105deg, #1687ff, #0864db);
+  box-shadow: 0 5px 15px rgba(0, 105, 235, .2);
+  color: #fff;
+}
+
+.app-pensionados .pensionados-tab:focus-visible {
+  outline: 2px solid #75bdff;
+  outline-offset: 2px;
+}
+
+.app-pensionados .pensionados-alert.warning,
+.app-pensionados .pensionados-alert.danger {
+  border: 1px solid rgba(255, 193, 92, .38);
+  border-radius: 9px;
+  background: rgba(126, 82, 20, .32);
+  color: #ffe6af;
+  padding: 10px 12px;
+}
+
+.app-pensionados .pensionados-alert.danger {
+  border-color: rgba(255, 112, 124, .34);
+  background: rgba(180, 55, 55, .16);
+  color: #ffd5d9;
+}
+
 .app-pensionados .pensionados-search-card,
 .app-pensionados .pensionados-line-card {
   border: 1px solid var(--pensionados-border);
@@ -203,6 +265,98 @@
   background: linear-gradient(105deg, #3097ff, #0b70ed);
 }
 
+.app-pensionados .pensionados-catalog-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 225px;
+  gap: 10px;
+  align-items: end;
+}
+
+.app-pensionados .pensionados-catalog-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.app-pensionados .pensionados-catalog-edit input {
+  width: min(100%, 360px);
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid rgba(73, 139, 218, .3);
+  border-radius: 7px;
+  outline: 0;
+  background: rgba(4, 20, 41, .72);
+  color: #edf5ff;
+  font-size: .84rem;
+}
+
+.app-pensionados .pensionados-catalog-edit input:focus {
+  border-color: #3997ff;
+  box-shadow: 0 0 0 3px rgba(22, 135, 255, .15);
+}
+
+.app-pensionados .pensionados-catalog-save,
+.app-pensionados .pensionados-catalog-view,
+.app-pensionados .pensionados-catalog-remove {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid rgba(57, 151, 255, .35);
+  border-radius: 7px;
+  background: rgba(19, 105, 195, .18);
+  color: #cfe7ff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-pensionados .pensionados-catalog-save:hover,
+.app-pensionados .pensionados-catalog-view:hover {
+  border-color: #3997ff;
+  background: #0864db;
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-pensionados .pensionados-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.app-pensionados .pensionados-catalog-delete {
+  display: inline-flex;
+  margin: 0;
+}
+
+.app-pensionados .pensionados-catalog-remove {
+  border-color: rgba(255, 112, 124, .4);
+  background: rgba(180, 55, 55, .16);
+  color: #ffd5d9;
+}
+
+.app-pensionados .pensionados-catalog-remove:hover:not(:disabled) {
+  border-color: #ff8290;
+  background: #914653;
+  color: #fff;
+}
+
+.app-pensionados .pensionados-catalog-remove:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.app-pensionados .pensionados-catalog-table {
+  min-width: 760px;
+}
+
 .app-pensionados .pensionados-line-card {
   margin-top: 17px;
   overflow: hidden;
@@ -286,6 +440,64 @@
 
 .app-pensionados .pensionados-table td strong {
   color: #f4f8ff;
+}
+
+.app-pensionados .pensionados-payment-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+.app-pensionados .pensionados-payment-date {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid rgba(73, 139, 218, .4);
+  border-radius: 7px;
+  outline: 0;
+  background: rgba(4, 20, 41, .85);
+  color: #edf5ff;
+  color-scheme: dark;
+  font: inherit;
+  font-size: .75rem;
+}
+
+.app-pensionados .pensionados-payment-date:focus {
+  border-color: #3997ff;
+  box-shadow: 0 0 0 3px rgba(22, 135, 255, .15);
+}
+
+.app-pensionados .pensionados-payment-assign {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid #3997ff;
+  border-radius: 7px;
+  background: linear-gradient(105deg, #1687ff, #0864db);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.app-pensionados .pensionados-payment-assign:hover {
+  background: linear-gradient(105deg, #3097ff, #0b70ed);
+}
+
+.app-pensionados .pensionados-payment-date-display {
+  color: #d7eaff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-pensionados .pensionados-payment-unavailable {
+  color: var(--pensionados-muted);
 }
 
 .app-pensionados .pensionados-status {
@@ -405,11 +617,12 @@
 }
 
 .app-pensionados .pensionados-search-field label {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff;
-  font-size: 1.08rem;
+  color: #dceaff !important;
+  -webkit-text-fill-color: #dceaff;
+  font-size: .88rem !important;
+  font-weight: 700 !important;
   line-height: 1.2;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  text-shadow: none !important;
 }
 
 .app-pensionados .pensionados-input-wrap input {
@@ -511,5 +724,23 @@
 @media (max-width: 767px) {
   .app-pensionados .pensionados-line-select-form {
     grid-template-columns: 1fr;
+  }
+
+  .app-pensionados .pensionados-catalog-add {
+    grid-template-columns: 1fr;
+  }
+
+  .app-pensionados .pensionados-catalog-edit {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-pensionados .pensionados-catalog-edit input {
+    width: 100%;
+  }
+
+  .app-pensionados .pensionados-catalog-actions {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

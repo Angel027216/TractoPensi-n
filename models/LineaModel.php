@@ -77,6 +77,7 @@ class LineaModel
         $sql = 'SELECT DISTINCT
                     c.id_camion,
                     c.placa,
+                    c.marca,
                     c.modelo,
                     u.nombre AS pensionado,
                     p.estado_cuenta,

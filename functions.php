@@ -17,6 +17,17 @@ function e(string $string): string
     return htmlspecialchars($string, ENT_QUOTES, 'UTF-8');
 }
 
+function etiqueta_estado_camion(string $estado): string
+{
+    $etiquetas = [
+        'en_pension' => 'En pensión',
+        'fuera_de_pension' => 'Fuera de pensión',
+        'mantenimiento' => 'Mantenimiento',
+    ];
+
+    return $etiquetas[$estado] ?? ucfirst(str_replace('_', ' ', $estado));
+}
+
 function logger(string $mensaje, mixed ...$contexto): void
 {
     $logDirectory = dirname(APP_LOG_FILE);

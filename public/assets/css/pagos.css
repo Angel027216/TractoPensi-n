@@ -7,36 +7,34 @@
   padding-top: 20px;
 }
 
-.app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 {
-  min-height: 126px;
-  margin-bottom: 17px !important;
-  padding: 22px clamp(22px, 3.8vw, 48px);
-  border: 1px solid rgba(48, 116, 193, .38);
-  border-radius: 15px;
-  background: linear-gradient(105deg, rgba(9, 34, 68, .96), rgba(7, 24, 44, .98));
-  box-shadow: 0 14px 32px rgba(0, 0, 0, .16);
+.app-pagos .pagos-hero {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 h2 {
+.app-pagos .pagos-hero .dashboard-hero-copy {
+  max-width: 70%;
+}
+
+.app-pagos .pagos-hero h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  color: #edf5ff !important;
-  font-size: clamp(2rem, 3.4vw, 2.7rem);
-  font-style: italic;
+  color: #edf5ff;
+  font-size: 1.45rem;
+  font-style: normal;
   font-weight: 800;
-  letter-spacing: -.035em;
-  line-height: 1.03;
+  letter-spacing: -.02em;
 }
 
-.app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 p {
-  margin: 7px 0 0;
-  color: #91a7c3;
-  font-size: .82rem;
-}
-
-.app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 > .btn,
-.app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 > a {
-  min-height: 42px;
-  margin-top: 0;
+.app-pagos .pagos-hero > .btn {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  min-height: 38px;
+  margin: 0;
   border-radius: 9px;
   font-weight: 700;
 }
@@ -160,16 +158,29 @@
   padding: 5px;
 }
 
-.app-pagos .pagos-tabs .nav-link {
+.app-pagos .pagos-tabs.nav-tabs .nav-link {
   border: 0 !important;
   border-radius: 6px;
+  background: #102541 !important;
+  background-color: #102541 !important;
+  background-image: none !important;
   color: #bfd1e6 !important;
   font-size: .88rem;
   font-weight: 700;
 }
 
-.app-pagos .pagos-tabs .nav-link.active {
+.app-pagos .pagos-tabs.nav-tabs .nav-link:hover,
+.app-pagos .pagos-tabs.nav-tabs .nav-link:focus {
+  background: #173454 !important;
+  background-color: #173454 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+.app-pagos .pagos-tabs.nav-tabs .nav-link.active {
   background: #1687ff !important;
+  background-color: #1687ff !important;
+  background-image: none !important;
   color: #ffffff !important;
   box-shadow: 0 6px 16px rgba(22, 135, 255, .24);
 }
@@ -378,14 +389,22 @@
 }
 
 @media (max-width: 767px) {
-  .app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 {
-    align-items: flex-start !important;
-    flex-direction: column;
+  .app-pagos .pagos-hero {
+    padding: 10px 14px;
   }
 
-  .app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 > .btn,
-  .app-pagos .d-xl-flex.justify-content-between.align-items-start.mb-4 > a {
-    margin-top: 12px;
+  .app-pagos .pagos-hero .dashboard-hero-copy {
+    max-width: 65%;
+  }
+
+  .app-pagos .pagos-hero h1 {
+    font-size: 1.2rem;
+  }
+
+  .app-pagos .pagos-hero > .btn {
+    min-height: 34px;
+    padding: 6px 9px;
+    font-size: .72rem;
   }
 
   .app-pagos .pagos-tabs {

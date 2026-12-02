@@ -16,9 +16,9 @@ if (!isset($accesos) || !is_array($accesos)) {
     <link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="public/assets/vendors/css/vendor.bundle.base.css">
     <link rel="stylesheet" href="public/assets/vendors/font-awesome/css/font-awesome.min.css" />
-    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=autofill-20261125">
-    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=accesos-20261122">
-    <link rel="stylesheet" href="public/assets/css/accesos.css?v=accesos-20261122">
+    <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
+    <link rel="stylesheet" href="public/assets/css/dashboard.css?v=compact-banner-20261202">
+    <link rel="stylesheet" href="public/assets/css/accesos.css?v=accesos-table-20261202">
     <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
   </head>
   <body class="app-dashboard app-accesos">
@@ -52,34 +52,31 @@ if (!isset($accesos) || !is_array($accesos)) {
                   <table class="table accesos-table mb-0">
                             <thead>
                               <tr>
-                                <th>Fecha</th>
-                                <th>Hora</th>
+                                <th>Fecha y hora</th>
                                 <th>Camión</th>
-                                <th>Entrada / Salida</th>
+                                <th>Movimiento</th>
                               </tr>
                             </thead>
                             <tbody>
                               <?php if (empty($accesos)): ?>
                                 <tr>
-                                  <td colspan="4" class="text-muted py-4">Aún no hay accesos registrados.</td>
+                                  <td colspan="3" class="text-muted py-4">Aún no hay accesos registrados.</td>
                                 </tr>
                               <?php else: ?>
                                 <?php foreach ($accesos as $row): ?>
                                   <?php
                                     $fechaAcceso = (string) ($row['fecha'] ?? '');
                                     $horaAcceso = substr((string) ($row['hora'] ?? ''), 0, 5);
+                                    $fechaHoraAcceso = trim($fechaAcceso . ' ' . $horaAcceso);
+                                    $fechaHoraTimestamp = $fechaHoraAcceso !== '' ? strtotime($fechaHoraAcceso) : false;
+                                    $fechaHoraAcceso = $fechaHoraTimestamp !== false
+                                      ? date('d/m/Y H:i', $fechaHoraTimestamp)
+                                      : '—';
                                     $tipoAcceso = strtolower((string) ($row['tipo'] ?? $row['estado'] ?? 'entrada'));
                                     $placaAcceso = (string) ($row['placa'] ?? '—');
-                                    if ($fechaAcceso !== '') {
-                                      $fechaObjeto = DateTime::createFromFormat('Y-m-d', $fechaAcceso);
-                                      if ($fechaObjeto) {
-                                        $fechaAcceso = $fechaObjeto->format('d/m/Y');
-                                      }
-                                    }
                                   ?>
                                   <tr>
-                                    <td><?= htmlspecialchars($fechaAcceso ?: '—') ?></td>
-                                    <td><?= htmlspecialchars($horaAcceso ?: '—') ?></td>
+                                    <td><?= htmlspecialchars($fechaHoraAcceso) ?></td>
                                     <td><strong><?= htmlspecialchars($placaAcceso) ?></strong></td>
                                     <td>
                                       <?php if ($tipoAcceso === 'entrada'): ?>

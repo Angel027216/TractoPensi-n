@@ -98,7 +98,7 @@ class HistorialController
             'fecha' => $_POST['fecha'] ?? $_GET['fecha'] ?? date('Y-m-d H:i:s'),
             'usuario' => $_POST['usuario'] ?? $_GET['usuario'] ?? 'Sistema',
             'accion' => $_POST['accion'] ?? $_GET['accion'] ?? 'Creacion desde la vista',
-            'detalles' => $_POST['detalles'] ?? $_GET['detalles'] ?? 'Registro agregado desde Historial',
+            'detalles' => $_POST['detalles'] ?? $_GET['detalles'] ?? 'Registro agregado desde Bitácora',
         ];
 
         try {
@@ -111,7 +111,7 @@ class HistorialController
             $this->type = 'danger';
         }
 
-        header('Location: index.php?menu=historial&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
+        header('Location: index.php?menu=bitacora&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
         exit;
     }
 
@@ -126,7 +126,7 @@ class HistorialController
             'fecha' => $_POST['fecha'] ?? $_GET['fecha'] ?? date('Y-m-d H:i:s'),
             'usuario' => $_POST['usuario'] ?? $_GET['usuario'] ?? 'Sistema',
             'accion' => $_POST['accion'] ?? $_GET['accion'] ?? 'Edicion desde la vista',
-            'detalles' => $_POST['detalles'] ?? $_GET['detalles'] ?? 'Registro actualizado desde Historial',
+            'detalles' => $_POST['detalles'] ?? $_GET['detalles'] ?? 'Registro actualizado desde Bitácora',
         ];
 
         try {
@@ -139,7 +139,7 @@ class HistorialController
             $this->type = 'danger';
         }
 
-        header('Location: index.php?menu=historial&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
+        header('Location: index.php?menu=bitacora&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
         exit;
     }
 
@@ -160,7 +160,7 @@ class HistorialController
             $this->type = 'danger';
         }
 
-        header('Location: index.php?menu=historial&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
+        header('Location: index.php?menu=bitacora&message=' . urlencode($this->message) . '&type=' . urlencode($this->type));
         exit;
     }
 
@@ -168,7 +168,7 @@ class HistorialController
     {
         $rows = $this->normalizeExportRows($this->historial);
         $format = $action === 'download_pdf' ? 'pdf' : ($action === 'download_excel' ? 'xlsx' : 'csv');
-        $filename = 'historial_' . date('Y-m-d_H-i-s') . '.' . ($format === 'xlsx' ? 'xlsx' : ($format === 'pdf' ? 'pdf' : 'csv'));
+        $filename = 'bitacora_' . date('Y-m-d_H-i-s') . '.' . ($format === 'xlsx' ? 'xlsx' : ($format === 'pdf' ? 'pdf' : 'csv'));
         $filepath = __DIR__ . '/../respaldos/' . $filename;
 
         if (!is_dir(__DIR__ . '/../respaldos')) {
@@ -303,7 +303,7 @@ XML;
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Historial" sheetId="1" r:id="rId1"/>
+    <sheet name="Bitácora" sheetId="1" r:id="rId1"/>
   </sheets>
 </workbook>
 XML;
@@ -346,7 +346,7 @@ REL);
 
     private function writePdfExport(string $filepath, array $rows): void
     {
-        $lines = ['Historial'];
+        $lines = ['Bitácora'];
         $lines[] = 'ID Fecha Usuario Accion Detalles';
         foreach ($rows as $row) {
             $lines[] = trim(implode(' ', [

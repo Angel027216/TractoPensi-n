@@ -73,6 +73,16 @@
   font-size: 1.15rem;
 }
 
+.app-camiones .camiones-alert.error {
+  border-color: rgba(255, 104, 119, .34);
+  background: rgba(180, 55, 55, .16);
+  color: #ffd5d9;
+}
+
+.app-camiones .camiones-alert.error i {
+  color: #ff8290;
+}
+
 .app-camiones .camiones-toolbar {
   display: flex;
   align-items: center;
@@ -305,7 +315,7 @@
 
 .app-camiones .camiones-table {
   width: 100%;
-  min-width: 900px;
+  min-width: 1020px;
   margin: 0;
   border-collapse: collapse;
   color: #b6c8df;
@@ -365,6 +375,74 @@
 .app-camiones .camiones-status.warning {
   background: #b97805;
   color: #fff7df;
+}
+
+.app-camiones .camiones-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-camiones .camiones-state-form,
+.app-camiones .camiones-delete-form {
+  margin: 0;
+}
+
+.app-camiones .camiones-state-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid #1977a8;
+  border-radius: 7px;
+  background: #124563;
+  color: #dff4ff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.app-camiones .camiones-state-button:hover,
+.app-camiones .camiones-state-button:focus-visible {
+  border-color: #52b7e7;
+  background: #17658b;
+  color: #fff;
+}
+
+.app-camiones .camiones-delete-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #b65b68 !important;
+  border-radius: 7px;
+  background: #71323d !important;
+  color: #ffe5e8 !important;
+  cursor: pointer;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.app-camiones .camiones-delete-button:hover,
+.app-camiones .camiones-delete-button:focus-visible {
+  border-color: #df8390 !important;
+  background: #914653 !important;
+  color: #fff !important;
+}
+
+.app-camiones .camiones-delete-button:focus-visible {
+  outline: 2px solid #ff9aa5;
+  outline-offset: 2px;
 }
 
 .app-camiones .camiones-table-footer {

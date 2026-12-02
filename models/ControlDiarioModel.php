@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/AccesosModel.php';
+
 class ControlDiarioModel
 {
     private PDO $db;
@@ -15,6 +17,19 @@ class ControlDiarioModel
              FROM control_diario_usuarios_roles ur
              INNER JOIN control_diario_roles r ON r.id_rol = ur.rol_id
              WHERE ur.usuario_id = ? AND r.codigo IN ('SUPERPATRON', 'TRABAJADOR')"
+        );
+        $stmt->execute([$usuarioId]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function esAdministrador(int $usuarioId): bool
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*)
+             FROM control_diario_usuarios_roles ur
+             INNER JOIN control_diario_roles r ON r.id_rol = ur.rol_id
+             WHERE ur.usuario_id = ? AND r.codigo = 'SUPERPATRON'"
         );
         $stmt->execute([$usuarioId]);
 
@@ -47,6 +62,36 @@ class ControlDiarioModel
         $fondo = $stmt->fetch();
 
         return $fondo ?: null;
+    }
+
+    public function obtenerIndicadoresDiarios(): array
+    {
+        $inicioDia = new DateTimeImmutable('today');
+        $finDia = $inicioDia->modify('+1 day');
+        $stmt = $this->db->prepare(
+            "SELECT
+                (SELECT COUNT(*)
+                 FROM boletos_diarios
+                 WHERE estado = 'ACTIVO') AS boletos_activos,
+                (SELECT COALESCE(SUM(monto_tarifa_aplicada), 0)
+                 FROM boletos_diarios
+                 WHERE estado = 'COBRADO'
+                   AND fecha_hora_salida >= ?
+                   AND fecha_hora_salida < ?) AS cobrado_hoy"
+        );
+        $stmt->execute([
+            $inicioDia->format('Y-m-d H:i:s'),
+            $finDia->format('Y-m-d H:i:s'),
+        ]);
+        $indicadores = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($indicadores === false) {
+            throw new RuntimeException('No fue posible obtener los indicadores de Control diario.');
+        }
+
+        return [
+            'boletos_activos' => (int) $indicadores['boletos_activos'],
+            'cobrado_hoy' => (float) $indicadores['cobrado_hoy'],
+        ];
     }
 
     public function listarEgresosFondoDelDia(string $fecha): array
@@ -424,6 +469,8 @@ class ControlDiarioModel
 
     public function registrarEntrada(array $boleto, int $usuarioId): int
     {
+        $accesosModel = new AccesosModel($this->db);
+        $accesosModel->asegurarTabla();
         $this->db->beginTransaction();
 
         try {
@@ -522,6 +569,13 @@ class ControlDiarioModel
                 throw new RuntimeException('No fue posible recuperar el boleto recién registrado.');
             }
 
+            $accesosModel->registrarAccesoControlDiario(
+                (string) $registro['placa_tracto'],
+                'entrada',
+                (string) $registro['fecha_hora_entrada'],
+                $folio
+            );
+
             $this->registrarAuditoria(
                 $usuarioId,
                 'boleto',
@@ -542,6 +596,8 @@ class ControlDiarioModel
 
     public function registrarSalida(int $folio, int $usuarioId, string $fechaHoraSalida): void
     {
+        $accesosModel = new AccesosModel($this->db);
+        $accesosModel->asegurarTabla();
         $this->db->beginTransaction();
 
         try {
@@ -554,6 +610,7 @@ class ControlDiarioModel
             if (!$anterior) {
                 throw new DomainException('No se encontró el boleto solicitado.');
             }
+
             if ($anterior['estado'] !== 'ACTIVO') {
                 throw new DomainException('Este boleto ya fue cobrado y no tiene una salida pendiente.');
             }
@@ -591,6 +648,13 @@ class ControlDiarioModel
             if (!$nuevo) {
                 throw new RuntimeException('No fue posible recuperar el boleto actualizado.');
             }
+
+            $accesosModel->registrarAccesoControlDiario(
+                (string) $nuevo['placa_tracto'],
+                'salida',
+                (string) $nuevo['fecha_hora_salida'],
+                $folio
+            );
 
             $this->registrarAuditoria(
                 $usuarioId,
@@ -778,7 +842,7 @@ class ControlDiarioModel
             'SELECT COALESCE(MAX(folio), 0) FROM boletos_diarios'
         )->fetchColumn();
 
-        return $maximo >= 9999 ? 9999 : $maximo + 1;
+        return $maximo + 1;
     }
 
     private function obtenerRangoDia(string $fecha): array
