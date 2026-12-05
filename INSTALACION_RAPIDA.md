@@ -1,79 +1,19 @@
-# ⚡ Instalación Rápida del CRUD
+# Instalación rápida
 
-## Paso 1: Ejecutar SQL
-Copia y ejecuta en tu gestor de BD:
+## Base de datos
 
-```sql
-CREATE TABLE IF NOT EXISTS apartados_espacios (
-    id_apartado INT AUTO_INCREMENT PRIMARY KEY,
-    folio VARCHAR(20) NOT NULL UNIQUE,
-    usuario_id INT NOT NULL,
-    estado VARCHAR(50) NOT NULL DEFAULT 'en_espera',
-    observaciones TEXT,
-    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
-```
+1. Crea y selecciona una base de datos vacía en MySQL 8.0.30.
+2. Importa `bases de datos/base.sql`.
+3. Configura la conexión de la aplicación para usar esa base.
 
-Para habilitar el módulo **Control diario**, ejecuta una vez el archivo
-`bases de datos/control_diario.sql` usando la misma base configurada en
-`env.php` o `env.local.php`. Este paso crea las tablas de permisos, tarifas,
-boletos, turnos, fondo y auditoría.
+`base.sql` es el esquema canónico de una instalación nueva. Incluye las tablas
+activas de la aplicación, la columna `camiones.foto`, el historial
+`pagos_pensionados`, Control diario y los catálogos predeterminados de tarifas,
+roles y materiales. Los pagos conservan el vencimiento anterior y los datos de
+cancelación; también muestran el estado mensual calculado. Conserva las tablas
+activas `espacios` y `terrenos`, pero no contiene usuarios, camiones ni
+movimientos de la base de origen.
 
-## Paso 2: Acceder
-```
-http://localhost/tractopension/index.php?menu=apartarespacio
-```
-
-## ✅ Listo
-El CRUD está funcional. Los siguientes archivos fueron creados/modificados:
-
-```
-✅ models/ApartarEspacio.php
-✅ controllers/ApartarEspacio.php
-✅ views/ApartarEspacioview.php
-✅ api/apartados-espacios.php (API REST)
-✅ public/assets/js/apartados-espacios.js (Utilidades JS)
-✅ index.php (modificado)
-✅ CRUD_DOCUMENTACION.md (documentación completa)
-```
-
-## 🎯 Operaciones Disponibles
-
-- **CREATE** ➕ Crear nuevo espacio
-- **READ** 📖 Ver todos los espacios
-- **UPDATE** ✏️ Editar un espacio
-- **DELETE** 🗑️ Eliminar un espacio
-
-## 🔍 Características
-
-- ✅ Interfaz moderna y responsive
-- ✅ Validación de datos
-- ✅ Protección CSRF
-- ✅ Escapado de HTML (XSS)
-- ✅ Prepared Statements (SQL Injection)
-- ✅ Manejo de errores
-- ✅ Generación automática de folios
-- ✅ Estados personalizables
-- ✅ Modal de confirmación
-- ✅ Mensajes de éxito/error
-
-## 🚀 Próximos Pasos
-
-1. Personaliza los estados según tus necesidades
-2. Agrega validaciones adicionales
-3. Integra con emails
-4. Implementa filtros de búsqueda
-5. Agrega paginación
-
-## 📖 Documentación Completa
-Ver: `CRUD_DOCUMENTACION.md`
-
-## 🆘 Problemas
-
-Si la tabla no aparece:
-1. Verifica conexión a BD
-2. Revisa `logs/app.log`
-3. Ejecuta el SQL manualmente
-
-¡Listo para usar! 🎉
+No importes `base.sql` sobre una base existente con datos: crea el esquema
+completo y no es una migración. La base activa del proyecto ya tiene aplicados
+los cambios de fotos y pagos.

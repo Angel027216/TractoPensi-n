@@ -388,6 +388,589 @@
   color: #72aef0;
 }
 
+.app-pagos .pagos-hero p {
+  margin: 6px 0 0;
+  color: #a9bdd5;
+  font-size: .85rem;
+}
+
+.app-pagos .pagos-register-button {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid #65b5ff;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #1687ff, #0758c9);
+  box-shadow: 0 8px 20px rgba(0, 100, 220, .3), inset 0 1px 0 rgba(255, 255, 255, .18);
+  color: #fff;
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.app-pagos .pagos-register-button i {
+  font-size: 1.15rem;
+}
+
+.app-pagos .pagos-register-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 25px rgba(0, 100, 220, .4), inset 0 1px 0 rgba(255, 255, 255, .2);
+  filter: brightness(1.08);
+}
+
+.app-pagos .pagos-register-button:focus-visible,
+.app-pagos .pagos-submit-button:focus-visible,
+.app-pagos .pagos-cancel-button:focus-visible {
+  outline: 3px solid rgba(126, 194, 255, .7);
+  outline-offset: 3px;
+}
+
+.app-pagos .pagos-register-button:disabled {
+  border-color: #536b85;
+  background: #293d54;
+  box-shadow: none;
+  color: #b6c4d4;
+  cursor: not-allowed;
+}
+
+.app-pagos .pagos-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.app-pagos .pagos-alert i {
+  flex: 0 0 auto;
+  font-size: 1.15rem;
+}
+
+.app-pagos .pagos-alert-error {
+  border-color: rgba(255, 116, 128, .4);
+  background: rgba(111, 32, 48, .3);
+  color: #ffd9de;
+}
+
+.app-pagos .pagos-alert-success {
+  border-color: rgba(71, 209, 157, .38);
+  background: rgba(17, 91, 70, .28);
+  color: #c9ffea;
+}
+
+.app-pagos .pagos-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.app-pagos .pagos-summary-card {
+  display: flex;
+  min-height: 94px;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid rgba(91, 169, 238, .28);
+  border-radius: 11px;
+  background: linear-gradient(140deg, #102d4d, #0a1c32);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+}
+
+.app-pagos .pagos-summary-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid rgba(89, 169, 255, .24);
+  border-radius: 12px;
+  background: rgba(27, 119, 213, .16);
+  color: #72bbff;
+  font-size: 1.35rem;
+}
+
+.app-pagos .pagos-summary-icon.overdue {
+  border-color: rgba(255, 123, 123, .24);
+  background: rgba(186, 58, 76, .16);
+  color: #ff9a9f;
+}
+
+.app-pagos .pagos-summary-card > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.app-pagos .pagos-summary-label {
+  color: #b3c7df;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.app-pagos .pagos-summary-card strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 1.23rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-pagos .pagos-history-card {
+  overflow: hidden;
+  border: 1px solid rgba(76, 145, 220, .42);
+  border-radius: 11px;
+  background: #091b32;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .17);
+}
+
+.app-pagos .pagos-history-header {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(93, 145, 207, .2);
+  background: linear-gradient(110deg, #12385f, #0c2644);
+}
+
+.app-pagos .pagos-history-header h2 {
+  margin: 0;
+  color: #f3f8ff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.app-pagos .pagos-history-header h2 i {
+  margin-right: 6px;
+  color: #72bbff;
+}
+
+.app-pagos .pagos-history-header p {
+  margin: 4px 0 0;
+  color: #a9c1db;
+  font-size: .76rem;
+}
+
+.app-pagos .pagos-history-header > span {
+  color: #c3d6eb;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.app-pagos .pagos-history-table {
+  min-width: 1080px;
+}
+
+.app-pagos .pagos-history-table .pagos-amount {
+  color: #eff8ff !important;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.app-pagos .pagos-method {
+  display: inline-flex;
+  padding: 5px 9px;
+  border: 1px solid rgba(103, 169, 231, .28);
+  border-radius: 999px;
+  background: rgba(24, 82, 138, .28);
+  color: #cce5ff;
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.app-pagos .pagos-status-badge {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.app-pagos .pagos-status-current {
+  border-color: rgba(67, 206, 155, .27);
+  background: rgba(23, 137, 97, .2);
+  color: #a9f4d0;
+}
+
+.app-pagos .pagos-status-soon {
+  border-color: rgba(244, 191, 76, .3);
+  background: rgba(161, 111, 15, .22);
+  color: #ffe09a;
+}
+
+.app-pagos .pagos-status-overdue {
+  border-color: rgba(255, 112, 129, .35);
+  background: rgba(166, 42, 63, .25);
+  color: #ffc0c7;
+}
+
+.app-pagos .pagos-status-cancelled {
+  border-color: rgba(164, 180, 199, .25);
+  background: rgba(89, 107, 129, .24);
+  color: #c2cfdd;
+}
+
+.app-pagos .pagos-cancel-reason {
+  display: block;
+  max-width: 190px;
+  margin-top: 5px;
+  color: #b4c3d4;
+  font-size: .7rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-pagos .pagos-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.app-pagos .pagos-action-button {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 750;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.app-pagos .pagos-action-button:hover {
+  transform: translateY(-1px);
+}
+
+.app-pagos .pagos-action-edit {
+  border-color: rgba(91, 169, 238, .4);
+  background: rgba(28, 107, 181, .2);
+  color: #b9ddff;
+}
+
+.app-pagos .pagos-action-edit:hover {
+  border-color: #69b5ff;
+  background: rgba(28, 107, 181, .38);
+  color: #fff;
+}
+
+.app-pagos .pagos-action-cancel {
+  border-color: rgba(241, 111, 128, .38);
+  background: rgba(150, 43, 61, .19);
+  color: #ffc1c8;
+}
+
+.app-pagos .pagos-action-cancel:hover {
+  border-color: #ff8291;
+  background: rgba(150, 43, 61, .36);
+  color: #fff;
+}
+
+.app-pagos .pagos-no-actions {
+  color: #91a4ba;
+  font-size: .72rem;
+}
+
+.app-pagos .pagos-empty-state {
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  color: #a7bdd5;
+  text-align: center;
+}
+
+.app-pagos .pagos-empty-state > i {
+  margin-bottom: 4px;
+  color: #61aaf2;
+  font-size: 2rem;
+}
+
+.app-pagos .pagos-empty-state strong {
+  color: #edf5ff;
+  font-size: .9rem;
+}
+
+.app-pagos .pagos-empty-state span {
+  font-size: .78rem;
+}
+
+.app-pagos .pagos-modal .modal-content {
+  overflow: hidden;
+  border: 1px solid rgba(103, 171, 235, .38);
+  border-radius: 15px;
+  background: #0a1d35;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+}
+
+.app-pagos .pagos-modal .modal-header {
+  min-height: 78px;
+  align-items: center;
+  background: linear-gradient(110deg, #123b68, #0c2645) !important;
+}
+
+.app-pagos .pagos-modal-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: #91c9ff;
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.app-pagos .pagos-modal .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.app-pagos .pagos-modal .modal-title i {
+  color: #6bb8ff;
+  font-size: 1.3rem;
+}
+
+.app-pagos .pagos-modal .close {
+  color: #e8f3ff !important;
+  opacity: .8;
+  text-shadow: none;
+}
+
+.app-pagos .pagos-modal .modal-body {
+  padding: 22px;
+}
+
+.app-pagos .pagos-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.app-pagos .pagos-form-field {
+  min-width: 0;
+}
+
+.app-pagos .pagos-form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.app-pagos .pagos-form-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  color: #f0f6ff !important;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.app-pagos .pagos-form-field label i {
+  color: #71b9ff;
+  font-size: 1rem;
+}
+
+.app-pagos .pagos-form-field label > span {
+  color: #ff8994;
+}
+
+.app-pagos .pagos-form-field label > small {
+  color: #a5bbd4;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+.app-pagos .pagos-form-field input,
+.app-pagos .pagos-form-field select,
+.app-pagos .pagos-form-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid rgba(116, 160, 207, .34);
+  border-radius: 8px;
+  outline: none;
+  background: #07182b;
+  color: #f0f6ff;
+  font: inherit;
+  font-size: .85rem;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.app-pagos .pagos-form-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.app-pagos .pagos-form-field input::placeholder,
+.app-pagos .pagos-form-field textarea::placeholder {
+  color: #90a8c3;
+  opacity: 1;
+}
+
+.app-pagos .pagos-form-field input:focus,
+.app-pagos .pagos-form-field select:focus,
+.app-pagos .pagos-form-field textarea:focus {
+  border-color: #42a1ff;
+  box-shadow: 0 0 0 3px rgba(37, 135, 231, .2);
+}
+
+.app-pagos .pagos-form-field option {
+  background: #0a1d35;
+  color: #f0f6ff;
+}
+
+.app-pagos .pagos-readonly-truck {
+  min-height: 42px;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid rgba(116, 160, 207, .2);
+  border-radius: 8px;
+  background: rgba(15, 42, 71, .7);
+  color: #c9dff5;
+  font-size: .85rem;
+}
+
+.app-pagos .pagos-next-payment-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 17px 0 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(75, 151, 221, .23);
+  border-radius: 8px;
+  background: rgba(17, 66, 111, .22);
+  color: #b8d2ec;
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.app-pagos .pagos-next-payment-hint i {
+  flex: 0 0 auto;
+  color: #78bdff;
+  font-size: 1rem;
+}
+
+.app-pagos .pagos-form-message {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 116, 128, .42);
+  border-radius: 8px;
+  background: rgba(111, 32, 48, .28);
+  color: #ffd9de;
+  font-size: .82rem;
+}
+
+.app-pagos .pagos-form-message[hidden] {
+  display: none;
+}
+
+.app-pagos .pagos-cancel-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 11px 12px;
+  border: 1px solid rgba(241, 111, 128, .3);
+  border-radius: 8px;
+  background: rgba(120, 40, 54, .2);
+  color: #ffd2d7;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.app-pagos .pagos-cancel-warning i {
+  flex: 0 0 auto;
+  color: #ff98a4;
+  font-size: 1.05rem;
+}
+
+.app-pagos .pagos-modal .modal-footer {
+  gap: 9px;
+  padding: 14px 22px;
+  background: #081a30;
+}
+
+.app-pagos .pagos-cancel-button,
+.app-pagos .pagos-submit-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 750;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.app-pagos .pagos-cancel-button {
+  border: 1px solid rgba(142, 169, 199, .35);
+  background: #14283e;
+  color: #e2edf9;
+}
+
+.app-pagos .pagos-cancel-button:hover {
+  border-color: rgba(181, 207, 237, .6);
+  background: #203a56;
+}
+
+.app-pagos .pagos-submit-button {
+  border: 1px solid #68b7ff;
+  background: linear-gradient(115deg, #1687ff, #0758c9);
+  box-shadow: 0 6px 16px rgba(0, 100, 220, .25);
+  color: #fff;
+}
+
+.app-pagos .pagos-submit-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(115deg, #3198ff, #0d6ee8);
+}
+
+.app-pagos .pagos-submit-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.app-pagos .pagos-submit-danger {
+  border-color: #ff8b98;
+  background: linear-gradient(115deg, #c34458, #8e2d43);
+  box-shadow: 0 6px 16px rgba(170, 45, 68, .25);
+}
+
+.app-pagos .pagos-submit-danger:hover:not(:disabled) {
+  background: linear-gradient(115deg, #dc586b, #a6374e);
+}
+
 @media (max-width: 767px) {
   .app-pagos .pagos-hero {
     padding: 10px 14px;
@@ -414,5 +997,53 @@
 
   .app-pagos .pagos-tabs .nav-item {
     flex: 0 0 auto;
+  }
+
+  .app-pagos .pagos-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .app-pagos .pagos-summary-card {
+    min-height: 84px;
+    padding: 11px;
+  }
+
+  .app-pagos .pagos-modal .modal-body {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-pagos .pagos-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .app-pagos .pagos-summary-card {
+    min-height: 72px;
+  }
+
+  .app-pagos .pagos-history-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-pagos .pagos-form-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .app-pagos .pagos-form-field-wide {
+    grid-column: auto;
+  }
+
+  .app-pagos .pagos-modal .modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .app-pagos .pagos-cancel-button,
+  .app-pagos .pagos-submit-button {
+    width: 100%;
   }
 }

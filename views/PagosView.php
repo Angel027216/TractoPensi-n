@@ -1,517 +1,513 @@
-<?php 
-require_once 'views/includes/SideBarView.php'; 
+<?php
+require_once 'views/includes/SideBarView.php';
 require_once 'views/includes/NavBarView.php';
 
-$resumen = $resumen ?: [];
-$totalPagado = (float) ($resumen['pagado'] ?? 0);
-$totalPendiente = (float) ($resumen['pendiente'] ?? 0);
-$totalRechazado = (float) ($resumen['rechazado'] ?? 0);
-$pagosRegistrados = (int) ($resumen['total'] ?? 0);
-$pagos = is_array($pagos ?? null) ? $pagos : [];
-$pagosRealizados = array_values(array_filter($pagos, static fn($pago) => ($pago['estado'] ?? '') === 'pagado'));
-$pagosPendientes = array_values(array_filter($pagos, static fn($pago) => ($pago['estado'] ?? '') === 'pendiente'));
-$pagosVencidos = array_values(array_filter($pagos, static fn($pago) => ($pago['estado'] ?? '') === 'rechazado'));
+$pagosPensionados = is_array($pagosPensionados ?? null) ? $pagosPensionados : [];
+$historialPagos = is_array($historialPagos ?? null) ? $historialPagos : [];
+$resumenPagos = is_array($resumenPagos ?? null) ? $resumenPagos : [];
+$pagosTablaDisponible = (bool) ($pagosTablaDisponible ?? false);
+$errorPagos = (string) ($errorPagos ?? '');
+$pagoMensaje = (string) ($pagoMensaje ?? '');
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <!-- Required meta tags -->
+<head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Pagos - Tracto Pensión</title>
-    <!-- plugins:css -->
+    <title>Pagos de pensionados | Tracto Pensión</title>
     <link rel="stylesheet" href="public/assets/vendors/mdi/css/materialdesignicons.min.css">
     <link rel="stylesheet" href="public/assets/vendors/flag-icon-css/css/flag-icon.min.css">
     <link rel="stylesheet" href="public/assets/vendors/css/vendor.bundle.base.css">
-    <!-- endinject -->
-    <!-- Plugin css for this page -->
-    <link rel="stylesheet" href="public/assets/vendors/font-awesome/css/font-awesome.min.css" />
-    <link rel="stylesheet" href="public/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css">
-    <!-- End plugin css for this page -->
-    <!-- inject:css -->
-    <!-- endinject -->
-    <!-- Layout styles -->
     <link rel="stylesheet" href="public/assets/css/demo_1/style.css?v=sidebar-clean-20261127">
     <link rel="stylesheet" href="public/assets/css/dashboard.css?v=compact-banner-20261202">
-    <link rel="stylesheet" href="public/assets/css/pagos.css?v=pagos-tabs-20261202">
-    <!-- End layout styles -->
-    <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121" />
-  </head>
-  <body class="app-dashboard app-pagos">
+    <link rel="stylesheet" href="public/assets/css/pagos.css?v=pagos-historial-20261203">
+    <link rel="icon" type="image/png" href="public/assets/images/iconopestaña.png?v=20261121">
+</head>
+<body class="app-dashboard app-pagos">
     <div class="container-scroller">
-      <!-- partial:partials/_navbar.html -->
-      
-      <?=NavBarView(); ?>
+        <?= NavBarView(); ?>
 
-      <!-- partial -->
-      <div class="container-fluid page-body-wrapper">
-        <!-- partial:partials/_sidebar.html -->
-        
-        <?=SideBarView(); ?>
+        <div class="container-fluid page-body-wrapper">
+            <?= SideBarView(); ?>
 
-        <!-- partial -->
-        <div class="main-panel">
-          <div class="content-wrapper">
-            <!-- Page Header -->
-            <section class="dashboard-hero pagos-hero">
-              <div class="dashboard-hero-copy">
-                <h1><i class="mdi mdi-credit-card"></i>Gestión de Pagos</h1>
-              </div>
-              <img src="public/assets/images/Dashboar1.png" alt="" class="dashboard-truck" aria-hidden="true" loading="eager" decoding="async">
-              <button class="btn btn-primary" data-toggle="modal" data-target="#registrarPagoModal">
-                <i class="mdi mdi-plus mr-2"></i>Registrar Pago
-              </button>
-            </section>
+            <div class="main-panel">
+                <main class="content-wrapper">
+                    <section class="dashboard-hero pagos-hero">
+                        <div class="dashboard-hero-copy">
+                            <h1><i class="mdi mdi-cash-multiple" aria-hidden="true"></i> Pagos de pensionados</h1>
+                            <p>Registra y consulta los pagos de camiones pensionados.</p>
+                        </div>
+                        <img src="public/assets/images/Dashboar1.png" alt="" class="dashboard-truck" aria-hidden="true" loading="eager" decoding="async">
+                        <?php if ($pagosTablaDisponible): ?>
+                            <button
+                                type="button"
+                                id="abrirModalRegistroPago"
+                                class="pagos-register-button"
+                                <?= !$pagosPensionados ? 'disabled' : '' ?>
+                            >
+                                <i class="mdi mdi-plus-circle-outline" aria-hidden="true"></i>
+                                Registrar pago
+                            </button>
+                        <?php endif; ?>
+                    </section>
 
-            <!-- Estadísticas -->
-            <div class="row mb-4">
-              <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
-                <div class="card payment-card stat-card-primary">
-                  <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Total Pagado</h5>
-                        <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalPagado, 2) ?></h3>
-                        <small class="text-muted"><?= $pagosRegistrados ?> registros</small>
-                      </div>
-                      <i class="mdi mdi-cash-multiple icon-lg text-primary opacity-50"></i>
+                    <?php if ($errorPagos !== ''): ?>
+                        <div class="pagos-alert pagos-alert-error" role="alert">
+                            <i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i>
+                            <span><?= e($errorPagos) ?></span>
+                        </div>
+                    <?php elseif ($pagoMensaje !== ''): ?>
+                        <div class="pagos-alert pagos-alert-success" role="status">
+                            <i class="mdi mdi-check-circle-outline" aria-hidden="true"></i>
+                            <span><?= e($pagoMensaje) ?></span>
+                        </div>
+                    <?php endif; ?>
+
+                    <section class="pagos-summary" aria-label="Resumen de pagos de pensionados">
+                        <article class="pagos-summary-card">
+                            <span class="pagos-summary-icon"><i class="mdi mdi-cash-multiple" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="pagos-summary-label">Total registrado</span>
+                                <strong>$<?= number_format((float) ($resumenPagos['monto_registrado'] ?? 0), 2) ?></strong>
+                            </div>
+                        </article>
+                        <article class="pagos-summary-card">
+                            <span class="pagos-summary-icon"><i class="mdi mdi-receipt-text-outline" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="pagos-summary-label">Pagos registrados</span>
+                                <strong><?= number_format((int) ($resumenPagos['pagos_registrados'] ?? 0)) ?></strong>
+                            </div>
+                        </article>
+                        <article class="pagos-summary-card">
+                            <span class="pagos-summary-icon overdue"><i class="mdi mdi-calendar-alert" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="pagos-summary-label">Vencimientos atrasados</span>
+                                <strong><?= number_format((int) ($resumenPagos['pagos_vencidos'] ?? 0)) ?></strong>
+                            </div>
+                        </article>
+                        <article class="pagos-summary-card">
+                            <span class="pagos-summary-icon"><i class="mdi mdi-truck-check-outline" aria-hidden="true"></i></span>
+                            <div>
+                                <span class="pagos-summary-label">Camiones pensionados</span>
+                                <strong><?= number_format(count($pagosPensionados)) ?></strong>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="pagos-history-card">
+                        <header class="pagos-history-header">
+                            <div>
+                                <h2><i class="mdi mdi-history" aria-hidden="true"></i> Historial de pagos</h2>
+                                <p>Estado vigente de la cuenta; “Próximo a vencer” se muestra durante los últimos 7 días.</p>
+                            </div>
+                            <span><?= number_format(count($historialPagos)) ?> registro<?= count($historialPagos) === 1 ? '' : 's' ?></span>
+                        </header>
+
+                        <div class="table-responsive">
+                            <table class="table pagos-history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Placa</th>
+                                        <th>Pensionado</th>
+                                        <th>Fecha de pago</th>
+                                        <th>Próximo pago vigente</th>
+                                        <th>Monto</th>
+                                        <th>Método</th>
+                                        <th>Referencia</th>
+                                        <th>Estado actual</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($historialPagos as $pago): ?>
+                                        <?php
+                                        $estadoPago = (string) ($pago['estado_actual'] ?? 'al_corriente');
+                                        $estadoClases = [
+                                            'al_corriente' => 'current',
+                                            'proximo_a_vencer' => 'soon',
+                                            'atrasado' => 'overdue',
+                                            'cancelado' => 'cancelled',
+                                        ];
+                                        $estadoEtiquetas = [
+                                            'al_corriente' => 'Al corriente',
+                                            'proximo_a_vencer' => 'Próximo a vencer',
+                                            'atrasado' => 'Atrasado',
+                                            'cancelado' => 'Cancelado',
+                                        ];
+                                        $estaCancelado = (string) ($pago['estado_pago'] ?? '') === 'cancelado';
+                                        ?>
+                                        <tr>
+                                            <td><strong><?= e((string) $pago['placa']) ?></strong></td>
+                                            <td><?= e((string) $pago['pensionado']) ?></td>
+                                            <td><?= e(date('d/m/Y', strtotime((string) $pago['fecha_pago']))) ?></td>
+                                            <td>
+                                                <?= !empty($pago['proximo_pago_actual'])
+                                                    ? e(date('d/m/Y', strtotime((string) $pago['proximo_pago_actual'])))
+                                                    : '—' ?>
+                                            </td>
+                                            <td class="pagos-amount">$<?= number_format((float) $pago['monto'], 2) ?></td>
+                                            <td><span class="pagos-method"><?= e(ucfirst((string) $pago['metodo_pago'])) ?></span></td>
+                                            <td><?= e((string) ($pago['referencia'] ?? '—') ?: '—') ?></td>
+                                            <td>
+                                                <span class="pagos-status-badge pagos-status-<?= e($estadoClases[$estadoPago] ?? 'current') ?>">
+                                                    <?= e($estadoEtiquetas[$estadoPago] ?? 'Al corriente') ?>
+                                                </span>
+                                                <?php if ($estaCancelado && !empty($pago['motivo_cancelacion'])): ?>
+                                                    <small class="pagos-cancel-reason">
+                                                        <?php if (!empty($pago['fecha_cancelacion'])): ?>
+                                                            Cancelado el <?= e(date('d/m/Y H:i', strtotime((string) $pago['fecha_cancelacion']))) ?>.
+                                                        <?php endif; ?>
+                                                        Motivo: <?= e((string) $pago['motivo_cancelacion']) ?>
+                                                    </small>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <div class="pagos-row-actions">
+                                                    <?php if (!$estaCancelado): ?>
+                                                        <button
+                                                            type="button"
+                                                            class="pagos-action-button pagos-action-edit js-editar-pago"
+                                                            data-id-pago="<?= (int) $pago['id_pago'] ?>"
+                                                            data-placa="<?= e((string) $pago['placa']) ?>"
+                                                            data-pensionado="<?= e((string) $pago['pensionado']) ?>"
+                                                            data-monto="<?= e((string) $pago['monto']) ?>"
+                                                            data-fecha-pago="<?= e((string) $pago['fecha_pago']) ?>"
+                                                            data-metodo-pago="<?= e((string) $pago['metodo_pago']) ?>"
+                                                            data-referencia="<?= e((string) ($pago['referencia'] ?? '')) ?>"
+                                                            data-observaciones="<?= e((string) ($pago['observaciones'] ?? '')) ?>"
+                                                        >
+                                                            <i class="mdi mdi-pencil-outline" aria-hidden="true"></i>
+                                                            Editar
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            class="pagos-action-button pagos-action-cancel js-cancelar-pago"
+                                                            data-id-pago="<?= (int) $pago['id_pago'] ?>"
+                                                            data-placa="<?= e((string) $pago['placa']) ?>"
+                                                            data-fecha-pago="<?= e(date('d/m/Y', strtotime((string) $pago['fecha_pago']))) ?>"
+                                                        >
+                                                            <i class="mdi mdi-cancel" aria-hidden="true"></i>
+                                                            Cancelar
+                                                        </button>
+                                                    <?php else: ?>
+                                                        <span class="pagos-no-actions">Sin acciones</span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    <?php if (!$historialPagos): ?>
+                                        <tr>
+                                            <td colspan="9">
+                                                <div class="pagos-empty-state">
+                                                    <i class="mdi mdi-receipt-text-clock-outline" aria-hidden="true"></i>
+                                                    <strong>Aún no hay pagos registrados</strong>
+                                                    <span>Los pagos guardados aparecerán aquí.</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </main>
+
+                <footer class="footer">
+                    <div class="footer-inner-wraper">
+                        <span class="text-muted text-left d-block">Copyright © 2025 Tracto Pensión San Leonardo. Todos los derechos reservados.</span>
                     </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
-                <div class="card payment-card stat-card-warning">
-                  <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Pendiente</h5>
-                        <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalPendiente, 2) ?></h3>
-                        <small class="text-muted">Pagos pendientes</small>
-                      </div>
-                      <i class="mdi mdi-clock-outline icon-lg text-warning opacity-50"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
-                <div class="card payment-card stat-card-success">
-                  <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Pagado</h5>
-                        <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalPagado, 2) ?></h3>
-                        <small class="text-muted">Pagos pagados</small>
-                      </div>
-                      <i class="mdi mdi-check-circle icon-lg text-success opacity-50"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
-                <div class="card payment-card stat-card-danger">
-                  <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h5 class="card-title text-muted font-weight-normal mb-1">Vencido</h5>
-                        <h3 class="text-dark font-weight-bold mb-0">$<?= number_format($totalRechazado, 2) ?></h3>
-                        <small class="text-muted">Pagos vencidos</small>
-                      </div>
-                      <i class="mdi mdi-alert-circle icon-lg text-danger opacity-50"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                </footer>
             </div>
-
-            <!-- Tabs Navigation -->
-            <div class="row mb-3">
-              <div class="col-12">
-                <ul class="nav nav-tabs pagos-tabs" role="tablist">
-                  <li class="nav-item">
-                    <a class="nav-link active" id="pagos-realizados-tab" data-toggle="tab" href="#pagos-realizados" role="tab">
-                      <i class="mdi mdi-check-circle mr-2"></i>Pagado
-                    </a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" id="pagos-pendientes-tab" data-toggle="tab" href="#pagos-pendientes" role="tab">
-                      <i class="mdi mdi-clock mr-2"></i>Pendiente
-                    </a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" id="pagos-vencidos-tab" data-toggle="tab" href="#pagos-vencidos" role="tab">
-                      <i class="mdi mdi-alert mr-2"></i>Vencido
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Tab Content -->
-            <div class="tab-content">
-              <!-- Pagos Realizados -->
-              <div class="tab-pane fade show active" id="pagos-realizados" role="tabpanel">
-                <div class="card">
-                  <div class="card-header">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-calendar-text mr-2"></i>Pagado</h4>
-                  </div>
-                  <div class="card-body">
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead>
-                          <tr>
-                            <th>Folio</th>
-                            <th>Concepto</th>
-                            <th>Monto</th>
-                            <th>Fecha de Pago</th>
-                            <th>Método de Pago</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <?php if (!empty($pagosRealizados)): ?>
-                            <?php foreach ($pagosRealizados as $pago): ?>
-                            <tr>
-                              <td><strong><?= e((string) $pago['id_pago']) ?></strong></td>
-                              <td><?= e((string) $pago['concepto']) ?></td>
-                              <td><span class="font-weight-bold text-dark">$<?= number_format((float) $pago['monto'], 2) ?></span></td>
-                              <td><?= !empty($pago['fecha_pago']) ? date('d/m/Y', strtotime((string) $pago['fecha_pago'])) : '-' ?></td>
-                              <td>
-                                <span class="badge <?= ($pago['metodo_pago'] ?? '') == 'transferencia' ? 'badge-info' : (($pago['metodo_pago'] ?? '') == 'efectivo' ? 'badge-success' : 'badge-warning') ?>">
-                                  <?= e(ucfirst((string) ($pago['metodo_pago'] ?? 'Sin definir'))) ?>
-                                </span>
-                              </td>
-                              <td>
-                                <span class="badge badge-completed">Pagado</span>
-                              </td>
-                              <td>
-                                <button class="btn btn-sm btn-outline-primary" title="Ver comprobante">
-                                  <i class="mdi mdi-eye"></i>
-                                </button>
-                              </td>
-                            </tr>
-                            <?php endforeach; ?>
-                          <?php else: ?>
-                          <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
-                              <i class="mdi mdi-file-search-outline d-block" style="font-size:2.8rem"></i>
-                              Sin pagos registrados
-                            </td>
-                          </tr>
-                          <?php endif; ?>
-                        </tbody>
-                      </table>
-                    </div>
-                    <nav>
-                      <ul class="pagination justify-content-center mt-4">
-                        <li class="page-item disabled"><a class="page-link" href="#">Anterior</a></li>
-                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
-                      </ul>
-                    </nav>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pagos Pendientes -->
-              <div class="tab-pane fade" id="pagos-pendientes" role="tabpanel">
-                <div class="card">
-                  <div class="card-header">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-clock-outline mr-2"></i>Pendiente</h4>
-                  </div>
-                  <div class="card-body">
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead>
-                          <tr>
-                            <th>Concepto</th>
-                            <th>Monto</th>
-                            <th>Fecha Límite</th>
-                            <th>Días Restantes</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <?php if (!empty($pagosPendientes)): ?>
-                            <?php foreach ($pagosPendientes as $pago): ?>
-                              <?php
-                                $limite = !empty($pago['fecha_vencimiento']) ? strtotime((string) $pago['fecha_vencimiento']) : false;
-                                $diasRestantes = $limite ? (int) ceil(($limite - strtotime('today')) / 86400) : null;
-                              ?>
-                              <tr>
-                                <td><strong><?= e((string) $pago['concepto']) ?></strong></td>
-                                <td><span class="font-weight-bold text-dark">$<?= number_format((float) $pago['monto'], 2) ?></span></td>
-                                <td><?= $limite ? date('d/m/Y', $limite) : '-' ?></td>
-                                <td><span class="badge badge-info"><?= $diasRestantes === null ? '-' : max($diasRestantes, 0) . ' días' ?></span></td>
-                                <td><span class="badge badge-pending">Pendiente</span></td>
-                                <td>
-                                  <button class="btn btn-sm btn-primary" onclick="marcarPagado(<?= (int) $pago['id_pago'] ?>)" title="Pagar ahora">
-                                    <i class="mdi mdi-check"></i> Pagar
-                                  </button>
-                                </td>
-                              </tr>
-                            <?php endforeach; ?>
-                          <?php else: ?>
-                            <tr>
-                              <td colspan="6" class="text-center text-muted py-5">
-                                <i class="mdi mdi-check-circle-outline d-block" style="font-size:2.8rem"></i>
-                                No tienes pagos pendientes
-                              </td>
-                            </tr>
-                          <?php endif; ?>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pagos Vencidos -->
-              <div class="tab-pane fade" id="pagos-vencidos" role="tabpanel">
-                <div class="card">
-                  <div class="card-header bg-danger text-white">
-                    <h4 class="card-title mb-0"><i class="mdi mdi-alert mr-2"></i>Vencido</h4>
-                  </div>
-                  <div class="card-body">
-                    <div class="table-responsive">
-                      <table class="table table-hover">
-                        <thead>
-                          <tr>
-                            <th>Concepto</th>
-                            <th>Monto</th>
-                            <th>Fecha Límite</th>
-                            <th>Días Vencido</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <?php if (!empty($pagosVencidos)): ?>
-                            <?php foreach ($pagosVencidos as $pago): ?>
-                              <tr>
-                                <td><strong><?= e((string) $pago['concepto']) ?></strong></td>
-                                <td><span class="font-weight-bold">$<?= number_format((float) $pago['monto'], 2) ?></span></td>
-                                <td><?= !empty($pago['fecha_vencimiento']) ? date('d/m/Y', strtotime((string) $pago['fecha_vencimiento'])) : '-' ?></td>
-                                <?php
-                                  $fechaLimite = !empty($pago['fecha_vencimiento'])
-                                      ? strtotime((string) $pago['fecha_vencimiento'])
-                                      : false;
-                                  $diasVencido = $fechaLimite
-                                      ? max(0, (int) floor((strtotime('today') - $fechaLimite) / 86400))
-                                      : null;
-                                ?>
-                                <td><?= $diasVencido === null ? '—' : $diasVencido . ' días' ?></td>
-                                <td><span class="badge badge-overdue">Vencido</span></td>
-                                <td>
-                                  <button class="btn btn-sm btn-danger" data-toggle="modal" data-target="#registrarPagoModal" title="Registrar pago">
-                                    <i class="mdi mdi-alert"></i> Pagar Ahora
-                                  </button>
-                                </td>
-                              </tr>
-                            <?php endforeach; ?>
-                          <?php else: ?>
-                            <tr>
-                              <td colspan="6" class="text-center text-muted py-5">
-                                <i class="mdi mdi-shield-check d-block" style="font-size:2.8rem"></i>
-                                No tienes pagos vencidos
-                              </td>
-                            </tr>
-                          <?php endif; ?>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sección de Contacto -->
-            <div class="row mt-5">
-              <div class="col-md-6 mb-3">
-                <div class="card">
-                  <div class="card-body">
-                    <h5 class="card-title mb-3">
-                      <i class="mdi mdi-help-circle mr-2"></i>¿Preguntas sobre tus pagos?
-                    </h5>
-                    <p class="card-text text-muted mb-3">Si tienes dudas o necesitas ayuda con algún pago, contacta con nuestro equipo de soporte.</p>
-                    <button class="btn btn-outline-primary">
-                      <i class="mdi mdi-email mr-2"></i>Enviar Mensaje
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 mb-3">
-                <div class="card">
-                  <div class="card-body">
-                    <h5 class="card-title mb-3">
-                      <i class="mdi mdi-information mr-2"></i>Información de Pago
-                    </h5>
-                    <ul class="list-unstyled mb-0">
-                      <li class="mb-2"><strong>Banco:</strong> Banco Nacional</li>
-                      <li class="mb-2"><strong>Cuenta:</strong> 123456789</li>
-                      <li class="mb-2"><strong>Titular:</strong> Tracto Pensión S.A.</li>
-                      <li><strong>Referencia:</strong> Usa tu número de cliente</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-          <!-- content-wrapper ends -->
-          <footer class="footer">
-            <div class="footer-inner-wraper">
-              <span class="text-muted text-left d-block">Copyright © 2025 Tracto Pensión San Leonardo. Todos los derechos reservados.</span>
-            </div>
-          </footer>
         </div>
-        <!-- main-panel ends -->
-      </div>
-      <!-- page-body-wrapper ends -->
-    </div>
-    <!-- container-scroller ends -->
-
-    <!-- Modal: Registrar Pago -->
-    <div class="modal fade" id="registrarPagoModal" tabindex="-1" role="dialog" aria-labelledby="registrarPagoLabel" aria-hidden="true">
-      <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-          <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title" id="registrarPagoLabel">
-              <i class="mdi mdi-cash-multiple mr-2"></i>Registrar Nuevo Pago
-            </h5>
-            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <form id="formPago">
-              <?= csrf_input() ?>
-              <div class="form-group">
-                <label for="concepto">Concepto del Pago <span class="text-danger">*</span></label>
-                <select class="form-control" id="concepto" name="concepto" required>
-                  <option value="">Selecciona un concepto</option>
-                  <option value="renta_junio">Renta Espacio - Junio 2026</option>
-                  <option value="renta_julio">Renta Espacio - Julio 2026</option>
-                  <option value="mantenimiento">Cuota Mantenimiento - Junio 2026</option>
-                  <option value="otro">Otro</option>
-                </select>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group col-md-6">
-                  <label for="monto">Monto <span class="text-danger">*</span></label>
-                  <div class="input-group">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text">$</span>
-                    </div>
-                    <input type="number" class="form-control" id="monto" name="monto" placeholder="0.00" step="0.01" required>
-                  </div>
-                </div>
-                <div class="form-group col-md-6">
-                  <label for="fecha_pago">Fecha de Pago <span class="text-danger">*</span></label>
-                  <input type="date" class="form-control" id="fecha_pago" name="fecha_pago" required>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="metodo_pago">Método de Pago <span class="text-danger">*</span></label>
-                <select class="form-control" id="metodo_pago" name="metodo_pago" required>
-                  <option value="">Selecciona un método</option>
-                  <option value="transferencia">Transferencia Bancaria</option>
-                  <option value="efectivo">Efectivo</option>
-                  <option value="tarjeta">Tarjeta de Crédito/Débito</option>
-                  <option value="cheque">Cheque</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="numero_referencia">Número de Referencia <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="numero_referencia" name="numero_referencia" placeholder="Ej: TRF-2026-001" required>
-              </div>
-
-              <div class="form-group">
-                <label for="observaciones">Observaciones</label>
-                <textarea class="form-control" id="observaciones" name="observaciones" rows="3" placeholder="Agrega algún comentario adicional (opcional)"></textarea>
-              </div>
-
-              <div class="alert alert-info" role="alert">
-                <i class="mdi mdi-information-outline mr-2"></i>
-                Por favor, guarda tu número de referencia para efectos de comprobación.
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-            <button type="button" class="btn btn-primary" onclick="guardarPago()">
-              <i class="mdi mdi-check mr-2"></i>Registrar Pago
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- Scripts -->
+    <?php if ($pagosTablaDisponible && ($pagosPensionados || $historialPagos)): ?>
+        <div class="modal fade pagos-modal" id="registrarPagoModal" tabindex="-1" role="dialog" aria-labelledby="registrarPagoLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <span class="pagos-modal-kicker">PENSIÓN MENSUAL</span>
+                            <h2 class="modal-title" id="registrarPagoLabel">
+                                <i class="mdi mdi-cash-plus" aria-hidden="true"></i>
+                                <span id="pagoModalTitulo">Registrar pago</span>
+                            </h2>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form id="formPago" method="post" action="index.php?menu=pagos">
+                        <?= csrf_input() ?>
+                        <input type="hidden" name="accion" id="accionPago" value="guardar">
+                        <input type="hidden" name="id_pago" id="pagoIdPago" value="">
+                        <div class="modal-body">
+                            <div class="pagos-form-message" id="pagosFormMessage" role="alert" hidden></div>
+                            <div class="pagos-form-grid">
+                                <div class="pagos-form-field pagos-form-field-wide" id="campoCamionPago">
+                                    <label for="pagoCamion"><i class="mdi mdi-truck-outline" aria-hidden="true"></i> Camión pensionado <span>*</span></label>
+                                    <select id="pagoCamion" name="id_camion" required>
+                                        <option value="">Selecciona un camión</option>
+                                        <?php foreach ($pagosPensionados as $camion): ?>
+                                            <option
+                                                value="<?= (int) $camion['id_camion'] ?>"
+                                                data-proximo-pago="<?= e((string) ($camion['proximo_pago'] ?? '')) ?>"
+                                            >
+                                                <?= e((string) $camion['placa']) ?> · <?= e((string) $camion['pensionado']) ?><?= !empty($camion['nom_linea']) ? ' · ' . e((string) $camion['nom_linea']) : '' ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="pagos-form-field pagos-form-field-wide" id="camionPagoFijo" hidden>
+                                    <label><i class="mdi mdi-truck-outline" aria-hidden="true"></i> Camión pensionado</label>
+                                    <p class="pagos-readonly-truck" id="camionPagoFijoTexto"></p>
+                                </div>
+                                <div class="pagos-form-field">
+                                    <label for="pagoMonto"><i class="mdi mdi-currency-usd" aria-hidden="true"></i> Monto recibido <span>*</span></label>
+                                    <input id="pagoMonto" name="monto" type="number" min="0.01" max="99999999.99" step="0.01" placeholder="0.00" required>
+                                </div>
+                                <div class="pagos-form-field">
+                                    <label for="pagoFecha"><i class="mdi mdi-calendar-check-outline" aria-hidden="true"></i> Fecha de pago <span>*</span></label>
+                                    <input id="pagoFecha" name="fecha_pago" type="date" value="<?= e(date('Y-m-d')) ?>" required>
+                                </div>
+                                <div class="pagos-form-field">
+                                    <label for="pagoMetodo"><i class="mdi mdi-credit-card-outline" aria-hidden="true"></i> Método de pago <span>*</span></label>
+                                    <select id="pagoMetodo" name="metodo_pago" required>
+                                        <option value="">Selecciona un método</option>
+                                        <option value="efectivo">Efectivo</option>
+                                        <option value="transferencia">Transferencia</option>
+                                        <option value="tarjeta">Tarjeta</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="pagos-form-field">
+                                    <label for="pagoReferencia"><i class="mdi mdi-pound" aria-hidden="true"></i> Referencia <small>Opcional</small></label>
+                                    <input id="pagoReferencia" name="referencia" type="text" maxlength="100" placeholder="Folio o referencia">
+                                </div>
+                                <div class="pagos-form-field pagos-form-field-wide">
+                                    <label for="pagoObservaciones"><i class="mdi mdi-text-box-outline" aria-hidden="true"></i> Observaciones <small>Opcional</small></label>
+                                    <textarea id="pagoObservaciones" name="observaciones" maxlength="500" rows="3" placeholder="Agrega una nota si es necesario"></textarea>
+                                </div>
+                            </div>
+                            <p class="pagos-next-payment-hint"><i class="mdi mdi-calendar-sync-outline" aria-hidden="true"></i> Se conserva el calendario mensual: el vencimiento avanza un mes y el pago puede registrarse hasta el siguiente vencimiento. Si se paga justo ese día, el siguiente periodo también queda cubierto.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="pagos-cancel-button" data-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="pagos-submit-button" id="guardarPagoButton">
+                                <i class="mdi mdi-check-circle-outline" aria-hidden="true"></i>
+                                <span id="guardarPagoLabel">Guardar pago</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($pagosTablaDisponible && $historialPagos): ?>
+        <div class="modal fade pagos-modal" id="cancelarPagoModal" tabindex="-1" role="dialog" aria-labelledby="cancelarPagoLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <span class="pagos-modal-kicker">HISTORIAL DE PAGOS</span>
+                            <h2 class="modal-title" id="cancelarPagoLabel">
+                                <i class="mdi mdi-cancel" aria-hidden="true"></i>
+                                <span>Cancelar pago</span>
+                            </h2>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <form id="formCancelarPago" method="post" action="index.php?menu=pagos">
+                        <?= csrf_input() ?>
+                        <input type="hidden" name="accion" value="cancelar">
+                        <input type="hidden" name="id_pago" id="cancelarPagoId" value="">
+                        <div class="modal-body">
+                            <div class="pagos-cancel-warning">
+                                <i class="mdi mdi-information-outline" aria-hidden="true"></i>
+                                <span id="cancelarPagoResumen">El pago no se eliminará; quedará marcado como cancelado en el historial.</span>
+                            </div>
+                            <div class="pagos-form-message" id="cancelarPagoMessage" role="alert" hidden></div>
+                            <div class="pagos-form-field">
+                                <label for="motivoCancelacion"><i class="mdi mdi-text-box-outline" aria-hidden="true"></i> Motivo de cancelación <span>*</span></label>
+                                <textarea id="motivoCancelacion" name="motivo_cancelacion" maxlength="500" rows="4" required placeholder="Describe por qué se cancela este pago"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="pagos-cancel-button" data-dismiss="modal">Volver</button>
+                            <button type="submit" class="pagos-submit-button pagos-submit-danger" id="confirmarCancelarPago">
+                                <i class="mdi mdi-cancel" aria-hidden="true"></i>
+                                <span id="cancelarPagoLabelButton">Confirmar cancelación</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <script src="public/assets/vendors/js/vendor.bundle.base.js"></script>
-    <script src="public/assets/vendors/chart.js/Chart.min.js"></script>
-    <script src="public/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
-    <script src="public/assets/js/demo_1/dashboard.js"></script>
+    <script src="public/assets/js/off-canvas.js"></script>
+    <script src="public/assets/js/hoverable-collapse.js"></script>
     <script src="public/assets/js/misc.js"></script>
-
     <script>
-      // Establecer fecha actual como valor por defecto
-      document.getElementById('fecha_pago').valueAsDate = new Date();
+        const formularioPago = document.getElementById('formPago');
+        if (formularioPago) {
+            const mensajePago = document.getElementById('pagosFormMessage');
+            const botonGuardarPago = document.getElementById('guardarPagoButton');
+            const etiquetaGuardarPago = document.getElementById('guardarPagoLabel');
+            const accionPago = document.getElementById('accionPago');
+            const idPago = document.getElementById('pagoIdPago');
+            const selectorCamion = document.getElementById('pagoCamion');
+            const campoCamion = document.getElementById('campoCamionPago');
+            const camionFijo = document.getElementById('camionPagoFijo');
+            const camionFijoTexto = document.getElementById('camionPagoFijoTexto');
+            const tituloModalPago = document.getElementById('pagoModalTitulo');
+            const botonRegistro = document.getElementById('abrirModalRegistroPago');
 
-      function guardarPago() {
-        const form = document.getElementById('formPago');
-        if (form.checkValidity() === false) {
-          event.preventDefault();
-          event.stopPropagation();
-        } else {
-          // Aquí iría la lógica para guardar el pago
-          alert('Pago registrado exitosamente');
-          $('#registrarPagoModal').modal('hide');
-          form.reset();
-          document.getElementById('fecha_pago').valueAsDate = new Date();
+            function limpiarMensajePago() {
+                mensajePago.hidden = true;
+                mensajePago.textContent = '';
+            }
+
+            function mostrarModalPago() {
+                window.jQuery('#registrarPagoModal').modal('show');
+            }
+
+            if (botonRegistro) {
+                botonRegistro.addEventListener('click', function() {
+                    formularioPago.reset();
+                    accionPago.value = 'guardar';
+                    idPago.value = '';
+                    selectorCamion.disabled = false;
+                    campoCamion.hidden = false;
+                    camionFijo.hidden = true;
+                    tituloModalPago.textContent = 'Registrar pago';
+                    etiquetaGuardarPago.textContent = 'Guardar pago';
+                    limpiarMensajePago();
+                    mostrarModalPago();
+                });
+            }
+
+            document.querySelectorAll('.js-editar-pago').forEach(function(boton) {
+                boton.addEventListener('click', function() {
+                    formularioPago.reset();
+                    accionPago.value = 'editar';
+                    idPago.value = boton.dataset.idPago;
+                    selectorCamion.disabled = true;
+                    campoCamion.hidden = true;
+                    camionFijo.hidden = false;
+                    camionFijoTexto.textContent = boton.dataset.placa + ' · ' + boton.dataset.pensionado;
+                    document.getElementById('pagoMonto').value = boton.dataset.monto;
+                    document.getElementById('pagoFecha').value = boton.dataset.fechaPago;
+                    document.getElementById('pagoMetodo').value = boton.dataset.metodoPago;
+                    document.getElementById('pagoReferencia').value = boton.dataset.referencia;
+                    document.getElementById('pagoObservaciones').value = boton.dataset.observaciones;
+                    tituloModalPago.textContent = 'Editar pago';
+                    etiquetaGuardarPago.textContent = 'Guardar cambios';
+                    limpiarMensajePago();
+                    mostrarModalPago();
+                });
+            });
+
+            formularioPago.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                limpiarMensajePago();
+
+                if (!formularioPago.reportValidity()) {
+                    return;
+                }
+
+                botonGuardarPago.disabled = true;
+                etiquetaGuardarPago.textContent = 'Guardando…';
+                const accion = accionPago.value;
+
+                try {
+                    const respuesta = await fetch(formularioPago.action, {
+                        method: 'POST',
+                        body: new FormData(formularioPago),
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const resultado = await respuesta.json();
+
+                    if (!respuesta.ok || !resultado.exito) {
+                        mensajePago.textContent = resultado.mensaje || 'No fue posible registrar el pago.';
+                        mensajePago.hidden = false;
+                        return;
+                    }
+
+                    const aviso = accion === 'editar' ? 'actualizado=1' : 'registrado=1';
+                    window.location.href = 'index.php?menu=pagos&' + aviso;
+                } catch (error) {
+                    mensajePago.textContent = 'No se pudo completar la operación. Verifica tu conexión e inténtalo nuevamente.';
+                    mensajePago.hidden = false;
+                } finally {
+                    botonGuardarPago.disabled = false;
+                    etiquetaGuardarPago.textContent = accionPago.value === 'editar'
+                        ? 'Guardar cambios'
+                        : 'Guardar pago';
+                }
+            });
         }
-      }
 
-      async function marcarPagado(idPago) {
-        const form = document.getElementById('formPago');
-        const formData = new FormData(form);
-        formData.set('accion', 'marcar_pagado');
-        formData.set('id_pago', String(idPago));
+        const formularioCancelarPago = document.getElementById('formCancelarPago');
+        if (formularioCancelarPago) {
+            const mensajeCancelar = document.getElementById('cancelarPagoMessage');
+            const botonConfirmarCancelacion = document.getElementById('confirmarCancelarPago');
+            const etiquetaCancelar = document.getElementById('cancelarPagoLabelButton');
 
-        try {
-          const respuesta = await fetch('index.php?menu=pagos', {
-            method: 'POST',
-            headers: { 'Accept': 'application/json' },
-            body: formData
-          });
-          const resultado = await respuesta.json();
-          if (!respuesta.ok || !resultado.exito) {
-            alert(resultado.mensaje || 'No fue posible actualizar el pago.');
-            return;
-          }
-          window.location.reload();
-        } catch (error) {
-          alert('No se pudo actualizar el pago.');
+            document.querySelectorAll('.js-cancelar-pago').forEach(function(boton) {
+                boton.addEventListener('click', function() {
+                    formularioCancelarPago.reset();
+                    document.getElementById('cancelarPagoId').value = boton.dataset.idPago;
+                    document.getElementById('cancelarPagoResumen').textContent =
+                        'Pago de ' + boton.dataset.placa + ' del ' + boton.dataset.fechaPago
+                        + '. El registro se conservará en el historial.';
+                    mensajeCancelar.hidden = true;
+                    mensajeCancelar.textContent = '';
+                    window.jQuery('#cancelarPagoModal').modal('show');
+                });
+            });
+
+            formularioCancelarPago.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                mensajeCancelar.hidden = true;
+                mensajeCancelar.textContent = '';
+
+                if (!formularioCancelarPago.reportValidity()) {
+                    return;
+                }
+
+                botonConfirmarCancelacion.disabled = true;
+                etiquetaCancelar.textContent = 'Cancelando…';
+                try {
+                    const respuesta = await fetch(formularioCancelarPago.action, {
+                        method: 'POST',
+                        body: new FormData(formularioCancelarPago),
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const resultado = await respuesta.json();
+
+                    if (!respuesta.ok || !resultado.exito) {
+                        mensajeCancelar.textContent = resultado.mensaje || 'No fue posible cancelar el pago.';
+                        mensajeCancelar.hidden = false;
+                        return;
+                    }
+
+                    window.location.href = 'index.php?menu=pagos&cancelado=1';
+                } catch (error) {
+                    mensajeCancelar.textContent = 'No se pudo completar la cancelación. Verifica tu conexión e inténtalo nuevamente.';
+                    mensajeCancelar.hidden = false;
+                } finally {
+                    botonConfirmarCancelacion.disabled = false;
+                    etiquetaCancelar.textContent = 'Confirmar cancelación';
+                }
+            });
         }
-      }
-
-      // Validación en tiempo real
-      document.getElementById('formPago').addEventListener('submit', function(e) {
-        e.preventDefault();
-        guardarPago();
-      });
     </script>
-  </body>
+</body>
 </html>
-
-          

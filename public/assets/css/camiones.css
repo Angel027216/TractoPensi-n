@@ -153,7 +153,8 @@
 }
 
 .app-camiones .camiones-search,
-.app-camiones .camiones-status-filter {
+.app-camiones .camiones-status-filter,
+.app-camiones .camiones-type-filter {
   display: flex;
   min-width: 0;
   min-height: 40px;
@@ -172,7 +173,8 @@
 }
 
 .app-camiones .camiones-search input,
-.app-camiones .camiones-status-filter select {
+.app-camiones .camiones-status-filter select,
+.app-camiones .camiones-type-filter select {
   width: 100%;
   min-width: 0;
   border: 0;
@@ -193,7 +195,17 @@
   cursor: pointer;
 }
 
+.app-camiones .camiones-type-filter select {
+  width: 130px;
+  cursor: pointer;
+}
+
 .app-camiones .camiones-status-filter option {
+  background: #0c1d34;
+  color: #e4efff;
+}
+
+.app-camiones .camiones-type-filter option {
   background: #0c1d34;
   color: #e4efff;
 }
@@ -285,6 +297,14 @@
   box-shadow: 0 0 0 3px rgba(22, 135, 255, .15);
 }
 
+.app-camiones .camiones-field .form-control:disabled {
+  border-style: dashed !important;
+  background: #10233a !important;
+  color: #91a7c3 !important;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
 .app-camiones .camiones-field .form-control::placeholder {
   color: #a1b8d3 !important;
   font-size: .88rem !important;
@@ -294,6 +314,18 @@
 .app-camiones .camiones-field option {
   background: #0c1d34;
   color: #e5effc;
+}
+
+.app-camiones .camiones-form-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 190, 72, .24);
+  border-radius: 8px;
+  background: rgba(165, 105, 12, .12);
+  color: #f3d9a1;
+  font-size: .82rem;
+  line-height: 1.5;
 }
 
 .app-camiones .camiones-form-actions {
@@ -315,7 +347,7 @@
 
 .app-camiones .camiones-table {
   width: 100%;
-  min-width: 1020px;
+  min-width: 1000px;
   margin: 0;
   border-collapse: collapse;
   color: #b6c8df;
@@ -372,6 +404,30 @@
   color: #edf7ff;
 }
 
+.app-camiones .camiones-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid rgba(98, 153, 213, .24);
+  border-radius: 999px;
+  background: rgba(57, 91, 130, .2);
+  color: #c2d8f2;
+  font-size: .73rem;
+  font-weight: 700;
+}
+
+.app-camiones .camiones-type.pensionado {
+  border-color: rgba(34, 196, 132, .25);
+  background: rgba(21, 143, 96, .16);
+  color: #9ce8c8;
+}
+
+.app-camiones .camiones-type.boleto {
+  border-color: rgba(70, 151, 255, .24);
+  background: rgba(29, 104, 190, .16);
+  color: #add3ff;
+}
+
 .app-camiones .camiones-status.warning {
   background: #b97805;
   color: #fff7df;
@@ -384,33 +440,38 @@
   gap: 6px;
 }
 
-.app-camiones .camiones-state-form,
 .app-camiones .camiones-delete-form {
   margin: 0;
 }
 
-.app-camiones .camiones-state-button {
+.app-camiones .camiones-view-button,
+.app-camiones .camiones-edit-button {
   display: inline-flex;
   min-height: 32px;
   align-items: center;
   justify-content: center;
   gap: 5px;
   padding: 5px 9px;
-  border: 1px solid #1977a8;
+  border: 1px solid rgba(72, 143, 225, .34);
   border-radius: 7px;
-  background: #124563;
-  color: #dff4ff;
+  background: rgba(20, 72, 125, .38);
+  color: #d7eaff;
   cursor: pointer;
   font: inherit;
   font-size: .76rem;
   font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.app-camiones .camiones-state-button:hover,
-.app-camiones .camiones-state-button:focus-visible {
-  border-color: #52b7e7;
-  background: #17658b;
+.app-camiones .camiones-view-button:hover,
+.app-camiones .camiones-edit-button:hover,
+.app-camiones .camiones-view-button:focus-visible,
+.app-camiones .camiones-edit-button:focus-visible {
+  border-color: #64b1ff;
+  background: rgba(23, 101, 173, .65);
   color: #fff;
+  text-decoration: none;
 }
 
 .app-camiones .camiones-delete-button {
@@ -518,6 +579,358 @@
   margin-top: 8px;
 }
 
+.app-camiones .camiones-modal {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(2, 9, 20, .76);
+  backdrop-filter: blur(5px);
+}
+
+.app-camiones .camiones-modal[hidden] {
+  display: none;
+}
+
+.app-camiones .camiones-modal-dialog {
+  width: min(100%, 820px);
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid rgba(85, 151, 225, .28);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #102541, #091a2e);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
+  outline: 0;
+  animation: camiones-modal-in .18s ease-out;
+}
+
+.app-camiones .camiones-modal-dialog > header,
+.app-camiones .camiones-modal-dialog > header > div {
+  display: flex;
+  align-items: center;
+}
+
+.app-camiones .camiones-modal-dialog > header {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.app-camiones .camiones-modal-dialog > header > div {
+  gap: 12px;
+}
+
+.app-camiones .camiones-modal-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgba(69, 150, 244, .28);
+  border-radius: 13px;
+  background: rgba(25, 113, 211, .16);
+  color: #70b7ff;
+  font-size: 1.4rem;
+}
+
+.app-camiones .camiones-modal-dialog h2 {
+  margin: 0;
+  color: #edf5ff;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.app-camiones .camiones-modal-dialog header p {
+  margin: 4px 0 0;
+  color: var(--camiones-muted);
+  font-size: .72rem;
+}
+
+.app-camiones .camiones-photo-section {
+  margin-bottom: 16px;
+}
+
+.app-camiones .camiones-photo-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 13px;
+  border: 1px solid var(--camiones-border);
+  border-radius: 9px;
+  background: rgba(8, 29, 52, .78);
+  color: #dceaff;
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 700;
+  text-align: left;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.app-camiones .camiones-photo-toggle:hover,
+.app-camiones .camiones-photo-toggle:focus-visible {
+  border-color: rgba(69, 151, 239, .55);
+  background: rgba(14, 48, 82, .9);
+  outline: none;
+}
+
+.app-camiones .camiones-photo-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-camiones .camiones-photo-toggle span i {
+  color: #58a7f5;
+  font-size: 1.05rem;
+}
+
+.app-camiones .camiones-photo-toggle > i {
+  color: #91aac9;
+  font-size: 1.15rem;
+}
+
+.app-camiones .camiones-photo-content {
+  margin-top: 10px;
+}
+
+.app-camiones .camiones-photo-content[hidden] {
+  display: none;
+}
+
+.app-camiones .camiones-photo-frame {
+  display: grid;
+  min-height: 250px;
+  max-height: 470px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(139, 173, 216, .12);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(35, 91, 150, .19), transparent 65%),
+    #061426;
+}
+
+.app-camiones .camiones-photo-frame > img {
+  display: block;
+  width: 100%;
+  max-height: 470px;
+  object-fit: contain;
+}
+
+.app-camiones .camiones-photo-frame > img[hidden] {
+  display: none;
+}
+
+.app-camiones .camiones-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  padding: 28px;
+  color: #8da6c3;
+  text-align: center;
+}
+
+.app-camiones .camiones-photo-empty[hidden] {
+  display: none;
+}
+
+.app-camiones .camiones-photo-empty > i {
+  color: #58a7f5;
+  font-size: 2rem;
+}
+
+.app-camiones .camiones-photo-empty strong {
+  color: #dceaff;
+  font-size: .85rem;
+}
+
+.app-camiones .camiones-photo-empty span {
+  font-size: .7rem;
+}
+
+.app-camiones .camiones-photo-form {
+  margin-top: 12px;
+  padding: 15px;
+  border: 1px solid rgba(81, 137, 198, .24);
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(10, 34, 60, .94), rgba(6, 23, 42, .94));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .14);
+}
+
+.app-camiones .camiones-photo-form > label {
+  display: block;
+  margin-bottom: 10px;
+  color: #fff !important;
+  font-size: .86rem;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+.app-camiones .camiones-photo-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-camiones .camiones-photo-controls input[type="file"] {
+  min-width: 0;
+  min-height: 42px;
+  flex: 1;
+  padding: 5px;
+  border: 1px solid rgba(117, 161, 207, .28);
+  border-radius: 8px;
+  background: rgba(4, 17, 32, .78);
+  color: #edf5ff;
+  font-size: .78rem;
+}
+
+.app-camiones .camiones-photo-controls input[type="file"]::file-selector-button {
+  min-height: 30px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid rgba(104, 169, 236, .48);
+  border-radius: 6px;
+  background: #153b61;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.app-camiones .camiones-photo-controls input[type="file"]::-webkit-file-upload-button {
+  min-height: 30px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid rgba(104, 169, 236, .48);
+  border-radius: 6px;
+  background: #153b61;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.app-camiones .camiones-photo-controls input[type="file"]::file-selector-button:hover,
+.app-camiones .camiones-photo-controls input[type="file"]::-webkit-file-upload-button:hover {
+  background: #1d5487;
+}
+
+.app-camiones .camiones-photo-submit {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #1687ff;
+  border-radius: 8px;
+  background: #086bd6;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-camiones .camiones-photo-submit:hover:not(:disabled) {
+  background: #1687ff;
+}
+
+.app-camiones .camiones-photo-submit:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.app-camiones .camiones-photo-form > small {
+  display: block;
+  margin-top: 9px;
+  color: #a9bdd5;
+  font-size: .7rem;
+}
+
+.app-camiones .camiones-photo-message {
+  min-height: 1em;
+  margin: 7px 0 0;
+  color: #9ce8c8;
+  font-size: .68rem;
+}
+
+.app-camiones .camiones-modal-close {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  place-items: center;
+  border: 1px solid var(--camiones-border);
+  border-radius: 9px;
+  background: rgba(5, 20, 38, .45);
+  color: #c4d6eb;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.app-camiones .camiones-modal-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.app-camiones .camiones-modal-details > div {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(139, 173, 216, .1);
+  border-radius: 9px;
+  background: rgba(5, 18, 34, .48);
+}
+
+.app-camiones .camiones-modal-details dt {
+  color: #8199b7;
+  font-size: .64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.app-camiones .camiones-modal-details dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  color: #e5effc;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.app-camiones .camiones-modal-dialog > footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 17px;
+}
+
+.app-camiones.camiones-modal-open {
+  overflow: hidden;
+}
+
+@keyframes camiones-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .app-camiones .camiones-table tr[hidden] {
   display: none;
 }
@@ -550,6 +963,10 @@
 
   .app-camiones .camiones-status-filter select {
     width: 118px;
+  }
+
+  .app-camiones .camiones-type-filter select {
+    width: 110px;
   }
 
   .app-camiones .camiones-table-header,
@@ -593,11 +1010,13 @@
   }
 
   .app-camiones .camiones-search,
-  .app-camiones .camiones-status-filter {
+  .app-camiones .camiones-status-filter,
+  .app-camiones .camiones-type-filter {
     width: 100%;
   }
 
-  .app-camiones .camiones-status-filter select {
+  .app-camiones .camiones-status-filter select,
+  .app-camiones .camiones-type-filter select {
     width: 100%;
   }
 
@@ -612,5 +1031,37 @@
 
   .app-camiones .camiones-pagination {
     align-self: flex-end;
+  }
+
+  .app-camiones .camiones-modal {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .app-camiones .camiones-modal-dialog {
+    margin: auto 0;
+    padding: 17px;
+  }
+
+  .app-camiones .camiones-photo-frame {
+    min-height: 200px;
+    max-height: 360px;
+  }
+
+  .app-camiones .camiones-photo-frame > img {
+    max-height: 360px;
+  }
+
+  .app-camiones .camiones-photo-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-camiones .camiones-photo-submit {
+    width: 100%;
+  }
+
+  .app-camiones .camiones-modal-details {
+    grid-template-columns: 1fr;
   }
 }

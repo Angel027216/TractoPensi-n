@@ -194,7 +194,7 @@ if ($menu === 'restablecer') {
     }
 }
 
-$menusProtegidos = ['panel', 'micamion', 'apartarespacio', 'pagos', 'respaldo', 'bitacora', 'accesos', 'pensionados', 'linea', 'control_diario', 'perfil', 'password'];
+$menusProtegidos = ['panel', 'micamion', 'pagos', 'respaldo', 'bitacora', 'accesos', 'pensionados', 'linea', 'control_diario', 'perfil', 'password'];
 if (in_array($menu, $menusProtegidos, true) && !isset($_SESSION['usuario_id'])) {
     redirect('index.php?menu=login');
 }
@@ -324,43 +324,83 @@ else if ($menu=='micamion'){
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         verify_csrf_token();
         if ($accionCamion === 'guardar') {
-            $miCamionController->guardar();
+            $_SESSION['mensaje_camion'] = 'El registro de unidades se realiza desde Pensionados o Control diario.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
         } elseif ($accionCamion === 'actualizar') {
             $miCamionController->actualizar();
+        } elseif ($accionCamion === 'guardar_foto') {
+            $miCamionController->guardarFoto();
         } elseif ($accionCamion === 'cambiar_estado') {
-            $miCamionController->cambiarEstado();
+            $_SESSION['mensaje_camion'] = 'Los camiones pensionados pueden entrar y salir sin registrar movimientos desde esta pantalla.';
+            $_SESSION['tipo_mensaje_camion'] = 'error';
+            redirect('index.php?menu=micamion&seccion=visualizar');
         } elseif ($accionCamion === 'eliminar') {
             $miCamionController->eliminar();
         }
+    } elseif (($_GET['seccion'] ?? '') === 'editar') {
+        $miCamionController->editar();
+    } else {
+        $miCamionController->index();
     }
-    $miCamionController->index();
 
-}
-else if ($menu=='apartarespacio'){
-    redirect('index.php?menu=panel');
 }
 else if ($menu=='pagos'){
     require_once 'models/PagosModel.php';
     require_once 'controllers/PagosController.php';
 
     $conexion = (new Database())->getConnection();
-    if (!tabla_disponible($conexion, 'pagos')) {
-        $pagos = [];
-        $resumen = [];
+    $modeloPagos = new PagosModel($conexion);
+    $tablaPagosExiste = tabla_disponible($conexion, 'pagos_pensionados');
+    $esquemaPagosDisponible = $modeloPagos->esquemaDisponible();
+    if (!$tablaPagosExiste || !$esquemaPagosDisponible) {
+        $pagosTablaDisponible = false;
+        $errorPagos = !$tablaPagosExiste
+            ? 'Falta la tabla de pagos de pensionados. Para una instalación nueva, importa bases de datos/base.sql en una base vacía. No importes ese archivo sobre una base existente con datos.'
+            : 'El historial de pagos necesita una actualización de esquema. Genera un respaldo antes de actualizar la base de datos.';
+        $pagosPensionados = $modeloPagos->listarPensionados();
+        $historialPagos = [];
+        $pagosVencidosStmt = $conexion->query(
+            'SELECT COUNT(*) FROM pensionados
+             WHERE proximo_pago IS NOT NULL AND proximo_pago < CURDATE()'
+        );
+        $resumenPagos = [
+            'pagos_registrados' => 0,
+            'monto_registrado' => 0,
+            'pagos_vencidos' => (int) $pagosVencidosStmt->fetchColumn(),
+        ];
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            http_response_code(503);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['exito' => false, 'mensaje' => $errorPagos], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         include 'views/PagosView.php';
     } else {
+        $pagosTablaDisponible = true;
         $pagosController = new PagosController($conexion);
-        $accionPago = (string) ($_POST['accion'] ?? '');
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             verify_csrf_token();
+            $accionPago = (string) ($_POST['accion'] ?? '');
             if ($accionPago === 'guardar') {
                 $pagosController->guardar();
-            } elseif ($accionPago === 'marcar_pagado') {
-                $pagosController->marcarPagado();
-            } elseif ($accionPago === 'rechazar') {
-                $pagosController->rechazar();
+            } elseif ($accionPago === 'editar') {
+                $pagosController->editar();
+            } elseif ($accionPago === 'cancelar') {
+                $pagosController->cancelar();
+            } else {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'exito' => false,
+                    'mensaje' => 'La operación de pago solicitada no es válida.',
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
             }
         }
+
         $pagosController->index();
     }
 }
